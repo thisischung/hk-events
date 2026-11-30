@@ -1,0 +1,1559 @@
+/* =====================================================================
+   HK POP! — Roy Lichtenstein Pop-Art Comic Book Events Calendar
+   Palette: Newsprint Cream, Cadmium Yellow, Crimson Red, Process Cyan,
+            Deep Comic Ink Black, Pure White Speech Bubbles.
+   ===================================================================== */
+
+:root {
+  --paper: #FBF5E6;
+  --paper-alt: #F4EAD3;
+  --ink: #111111;
+  --white: #FFFFFF;
+  --yellow: #FFD400;
+  --red: #E62429;
+  --cyan: #009FE3;
+  --magenta: #E6007E;
+  --green: #00A859;
+  --orange: #FF6A00;
+
+  --border: 3px solid var(--ink);
+  --border-thin: 2px solid var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
+
+  --font-display: 'Bangers', 'Impact', 'Arial Black', sans-serif;
+  --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  /* Subtle newsprint Ben-Day dot field */
+  background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Ben-Day Halftone Pattern Utilities */
+.halftone-yellow {
+  background-color: var(--yellow);
+  background-image: radial-gradient(rgba(230, 36, 41, 0.22) 1.5px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+
+.halftone-cyan {
+  background-color: var(--cyan);
+  background-image: radial-gradient(rgba(17, 17, 17, 0.16) 1.5px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+
+.halftone-red {
+  background-color: var(--red);
+  background-image: radial-gradient(rgba(255, 212, 0, 0.25) 1.5px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+
+.page-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px 18px 48px;
+}
+
+/* =====================================================================
+   COMIC BOOK MASTHEAD
+   ===================================================================== */
+.masthead {
+  background: var(--yellow);
+  background-image: radial-gradient(rgba(230, 36, 41, 0.22) 1.6px, transparent 1.6px);
+  background-size: 8px 8px;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  color: var(--red);
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.brand-tagline {
+  background: var(--white);
+  border: var(--border-thin);
+  box-shadow: var(--shadow-sm);
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  transform: rotate(-1deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-tagline .zh {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =====================================================================
+   COMIC BUTTONS & CONTROLS
+   ===================================================================== */
+.comic-btn {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 8px 13px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--border-thin);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+}
+.comic-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.comic-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.comic-btn.btn-red {
+  background: var(--red);
+  color: var(--white);
+}
+.comic-btn.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.comic-btn.btn-cyan {
+  background: var(--cyan);
+  color: var(--white);
+}
+.comic-btn.active {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.saved-count {
+  background: var(--red);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1.5px solid var(--ink);
+}
+
+/* =====================================================================
+   CONTROL DECK (Filters + Search + View Switcher)
+   ===================================================================== */
+.control-deck {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.category-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.cat-pill {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 6px 11px;
+  border: var(--border-thin);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.cat-pill:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.cat-pill.active {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: 2px 2px 0 var(--red);
+}
+.cat-swatch {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  display: inline-block;
+}
+
+.cat-concerts { background: var(--red); color: var(--white); }
+.cat-edm      { background: var(--orange); color: var(--white); }
+.cat-food     { background: var(--yellow); color: var(--ink); }
+.cat-art      { background: var(--cyan); color: var(--white); }
+.cat-markets  { background: var(--green); color: var(--white); }
+.cat-nightlife{ background: var(--magenta); color: var(--white); }
+
+.eat-dining   { background: var(--red); color: var(--white); }
+.eat-cafe     { background: var(--yellow); color: var(--ink); }
+.eat-bar      { background: var(--magenta); color: var(--white); }
+.eat-budget   { background: var(--green); color: var(--white); }
+
+.filter-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-end;
+}
+.mobile-filter-bar {
+  display: none;
+}
+
+.comic-input, .comic-select {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border: var(--border-thin);
+  background: var(--paper);
+  color: var(--ink);
+  outline: none;
+}
+.comic-input {
+  min-width: 190px;
+}
+.comic-input:focus, .comic-select:focus {
+  background: var(--white);
+  box-shadow: 3px 3px 0 var(--cyan);
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 6px 11px;
+  border: var(--border-thin);
+  background: var(--paper);
+  cursor: pointer;
+  user-select: none;
+}
+.toggle-chip.active {
+  background: var(--yellow);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mini-flag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+.mini-flag.kid { background: #D7F3FF; }
+.mini-flag.pet { background: #D9F9E6; }
+.mini-flag.indoor { background: #ECE8FF; }
+.mini-flag.cash { background: #FFE2D1; }
+.mini-flag.book { background: #FFF2B2; }
+
+.btn-lang {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+/* Personal HK Foodie Stamp Card */
+.stamp-card-bar {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stamp-card-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stamp-card-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  color: var(--red);
+}
+.stamp-card-progress {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  padding: 2px 8px;
+}
+
+.been-stamp {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 3;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  background: rgba(255, 255, 255, 0.94);
+  border: 3px solid var(--red);
+  padding: 2px 10px;
+  transform: rotate(-7deg);
+  box-shadow: 2px 2px 0 var(--ink);
+  pointer-events: none;
+}
+
+/* 3-Panel Comic Strip Itinerary Modal ("Spin My Night") */
+.spin-modal-card {
+  max-width: 780px;
+}
+.spin-vibes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.comic-strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.strip-panel {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.strip-panel-head {
+  padding: 6px 10px;
+  border-bottom: 2.5px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.strip-panel-body {
+  padding: 10px 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.strip-panel-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.strip-panel-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #444;
+  font-weight: 600;
+}
+.strip-panel-note {
+  font-size: 12px;
+  line-height: 1.4;
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 6px 8px;
+  margin-top: auto;
+}
+
+/* =====================================================================
+   MONTH NAV + STATUS STRIP
+   ===================================================================== */
+.nav-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.month-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.month-heading {
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  background: var(--cyan);
+  color: var(--white);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 6px 16px;
+  min-width: 210px;
+  text-align: center;
+}
+
+.result-caption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--white);
+  border: var(--border-thin);
+  padding: 6px 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* =====================================================================
+   VIEW 1: COMIC PANEL CALENDAR GRID
+   ===================================================================== */
+.calendar-wrap {
+  background: var(--ink);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 3px;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 3px;
+}
+.cal-weekday {
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.cal-cell {
+  background: var(--white);
+  min-height: 104px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: relative;
+  transition: background 0.12s;
+}
+.cal-cell.other-month {
+  background: #EAE2CE;
+  background-image: radial-gradient(rgba(17,17,17,0.1) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+.cal-cell.is-weekend:not(.other-month) {
+  background: #FFFDF4;
+}
+.cal-cell.has-events:not(.other-month) {
+  background-image: radial-gradient(rgba(0, 159, 227, 0.08) 1.2px, transparent 1.2px);
+  background-size: 8px 8px;
+}
+
+.cal-cell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+.cal-day-num {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+}
+.cal-cell.other-month .cal-day-num {
+  color: #888;
+}
+.cal-day-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  padding: 1px 4px;
+  text-transform: uppercase;
+}
+
+.cal-event-chip {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 3px 5px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.cal-event-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.cal-more-btn {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 3px 5px;
+  background: var(--ink);
+  color: var(--yellow);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+  width: 100%;
+}
+.cal-more-btn:hover {
+  background: var(--red);
+  color: var(--white);
+}
+.day-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.day-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+.day-list-item:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--white);
+}
+.day-list-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border: 1.5px solid var(--ink);
+  white-space: nowrap;
+}
+
+/* =====================================================================
+   VIEW 2: COMIC STRIP LIST VIEW
+   ===================================================================== */
+.list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.comic-card {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+  position: relative;
+  overflow: hidden;
+}
+.comic-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.card-banner {
+  padding: 8px 14px;
+  border-bottom: var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.card-cat-label {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.card-date-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 2px 7px;
+}
+
+.card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.card-title-zh {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+}
+.card-blurb {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #222;
+}
+.card-meta {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 2px dashed var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.price-burst {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  padding: 2px 9px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  background: var(--paper);
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+.price-burst.free {
+  background: var(--yellow);
+  color: var(--red);
+}
+
+/* =====================================================================
+   VIEW 3: INTERACTIVE MAP VIEW
+   ===================================================================== */
+.map-panel {
+  border: var(--border);
+  box-shadow: var(--shadow);
+  background: var(--white);
+  overflow: hidden;
+}
+#hkMap {
+  width: 100%;
+  height: 540px;
+  z-index: 1;
+}
+.map-legend {
+  padding: 10px 14px;
+  border-top: var(--border);
+  background: var(--yellow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.map-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Custom Comic Map Pin */
+.comic-pin {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #111;
+  box-shadow: 2px 2px 0 #111;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #fff;
+}
+.comic-pin.eat-pin {
+  border-radius: 4px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Mobile-native Calendar Ribbon & Agenda */
+.cal-mode-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.mobile-cal {
+  display: none;
+}
+.calendar-wrap.force-show {
+  display: block !important;
+  overflow-x: auto;
+}
+.calendar-wrap.force-hide {
+  display: none !important;
+}
+.mobile-cal.force-show {
+  display: block !important;
+}
+.mobile-cal.force-hide {
+  display: none !important;
+}
+.mobile-ribbon {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.ribbon-day {
+  flex: 0 0 auto;
+  min-width: 58px;
+  text-align: center;
+  background: var(--white);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.ribbon-day small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #555;
+}
+.ribbon-day strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.05;
+}
+.ribbon-day .ribbon-count {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  padding: 0 5px;
+}
+.ribbon-day.active {
+  background: var(--ink);
+  color: var(--yellow);
+}
+.ribbon-day.active small {
+  color: var(--paper);
+}
+.ribbon-day.active .ribbon-count {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--white);
+}
+.mobile-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.eat-card.spot-highlight {
+  outline: 4px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   VIEW 4: MONTHLY NEW EATS & BARS + CALENDAR TEASER STRIP
+   ===================================================================== */
+.teaser-strip {
+  margin-top: 18px;
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+.teaser-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+.teaser-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.05em;
+  color: var(--red);
+}
+.teaser-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.teaser-mini {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.teaser-mini:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.teaser-mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.teaser-mini-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.teaser-mini-hook {
+  font-size: 12px;
+  color: #333;
+  line-height: 1.35;
+}
+
+.eats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.eats-section-banner {
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.eats-section-banner span {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: var(--ink);
+}
+.eats-section-banner.halftone-cyan span,
+.eats-section-banner.halftone-red span {
+  color: var(--white);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+.eats-trending-wrap {
+  margin-bottom: 26px;
+}
+.eats-section-banner small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 2px 8px;
+}
+.eats-missed-wrap {
+  margin-top: 26px;
+}
+
+.eat-card {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.eat-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+.eat-hero {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-bottom: var(--border);
+  background-color: var(--yellow);
+  background-image: radial-gradient(rgba(17, 17, 17, 0.2) 1.6px, transparent 1.6px);
+  background-size: 7px 7px;
+  overflow: hidden;
+}
+.eat-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.07) saturate(1.16);
+  transition: transform 0.25s ease;
+}
+.eat-card:hover .eat-hero img {
+  transform: scale(1.03);
+}
+/* Subtle Roy Lichtenstein Ben-Day halftone dot screen over hero photo */
+.eat-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.22) 1px, transparent 1px);
+  background-size: 5px 5px;
+  opacity: 0.35;
+}
+.eat-hero-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.eat-type {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.eat-price {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 3px 8px;
+}
+.eat-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.eat-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eat-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.eat-cuisine {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #444;
+}
+.eat-order-box {
+  background: var(--yellow);
+  background-image: radial-gradient(rgba(230, 36, 41, 0.16) 1.3px, transparent 1.3px);
+  background-size: 7px 7px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.eat-order-label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  color: var(--red);
+  margin-right: 6px;
+}
+.eat-loc {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+}
+.eat-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 2px dashed var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* =====================================================================
+   SPEECH-BUBBLE EVENT DETAIL MODAL
+   ===================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 1000;
+}
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--white);
+  border: 4px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+  max-width: 560px;
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.14s ease-out;
+}
+@keyframes popIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.modal-top {
+  padding: 12px 18px;
+  border-bottom: 3px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.modal-cat {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+}
+.modal-close {
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 16px 20px 18px;
+  overflow-y: auto;
+}
+.modal-title {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.modal-title-zh {
+  font-size: 15px;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 14px;
+}
+
+.speech-bubble {
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+/* Cool Insider Comic Speech Bubble (Our Take) */
+.insider-bubble {
+  background: var(--white);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--cyan);
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink);
+  position: relative;
+  margin-bottom: 12px;
+}
+.insider-bubble::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  bottom: -11px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 11px solid var(--ink);
+}
+.insider-bubble::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  bottom: -7px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--white);
+}
+.insider-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--cyan);
+  padding: 2px 7px;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.detail-box {
+  border: 2px solid var(--ink);
+  padding: 8px 10px;
+  background: var(--white);
+}
+.detail-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #555;
+  margin-bottom: 2px;
+}
+.detail-val {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty-state {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 40px 20px;
+  text-align: center;
+}
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: 0.05em;
+  margin: 0 0 8px;
+  color: var(--red);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =====================================================================
+   FOOTER
+   ===================================================================== */
+.site-footer {
+  margin-top: 24px;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.site-footer strong {
+  color: var(--yellow);
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width: 860px) {
+  .masthead {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .issue-box {
+    display: inline-block;
+    width: fit-content;
+  }
+  .list-grid, .eats-grid {
+    grid-template-columns: 1fr;
+  }
+  .teaser-grid {
+    grid-template-columns: 1fr;
+  }
+  .cal-cell {
+    min-height: 92px;
+  }
+}
+
+@media (max-width: 520px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .cal-cell {
+    min-height: 82px;
+    padding: 4px;
+  }
+  .cal-day-num {
+    font-size: 16px;
+  }
+  .cal-event-chip {
+    font-size: 9.5px;
+    padding: 2px 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding: 10px 10px 36px;
+  }
+
+  /* Clean, airy mobile masthead */
+  .masthead {
+    padding: 10px 12px;
+    gap: 8px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+  .brand-lockup {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding-right: 88px;
+  }
+  .btn-lang {
+    padding: 4px 7px;
+    font-size: 10.5px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .brand-title {
+    font-size: 32px;
+    text-shadow: 2.5px 2.5px 0 var(--ink);
+  }
+  .brand-tagline {
+    display: none;
+  }
+  .masthead-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  #btnSpinNight {
+    grid-column: 1 / -1;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .comic-strip-3 {
+    grid-template-columns: 1fr;
+  }
+  .masthead-actions .comic-btn {
+    padding: 7px 4px;
+    font-size: 11px;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+  #btnSavedFilter {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 5px 8px;
+    font-size: 11px;
+    width: auto;
+  }
+
+  /* Single-line scrollable category strip + collapsible filter drawer */
+  .control-deck {
+    padding: 10px;
+    gap: 8px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .control-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .category-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+  .category-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .cat-pill {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    padding: 6px 10px;
+  }
+
+  .mobile-filter-bar {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .mobile-filter-bar .comic-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  .mobile-filter-bar .comic-btn {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    font-size: 12px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .filter-inputs {
+    display: none;
+    padding-top: 8px;
+    border-top: 2px dashed var(--ink);
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .filter-inputs.mobile-open {
+    display: flex;
+  }
+  #searchInput {
+    display: none;
+  }
+  .filter-inputs .comic-select {
+    width: 100%;
+  }
+  .filter-inputs .toggle-chip {
+    font-size: 11.5px;
+    padding: 6px 9px;
+  }
+
+  /* Tight single-row month header */
+  .nav-strip {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .month-controls {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    width: 100%;
+    gap: 6px;
+  }
+  .month-controls .comic-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    box-shadow: 2px 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+  .month-heading {
+    font-size: 24px;
+    padding: 5px 10px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #btnQuickTonight {
+    grid-column: 1 / 2;
+    justify-content: center;
+    font-size: 11.5px;
+    padding: 6px 8px;
+  }
+  #btnQuickWeekend {
+    grid-column: 2 / 4;
+    justify-content: center;
+    font-size: 11.5px;
+    padding: 6px 8px;
+  }
+  .result-caption {
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .cal-mode-bar {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .cal-mode-bar .toggle-chip {
+    flex: 1;
+    justify-content: center;
+    font-size: 11.5px;
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cal-grid, .cal-weekdays {
+    min-width: 560px;
+  }
+  .calendar-wrap {
+    overflow-x: auto;
+  }
+}

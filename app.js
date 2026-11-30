@@ -1,0 +1,1353 @@
+/* =====================================================================
+   HK POP! — App Logic (100% Static, $0 Backend)
+   Features:
+   - Month Comic-Panel Calendar View
+   - Comic Strip List View
+   - Free Leaflet + OpenStreetMap HK Map View
+   - Multi-filter (Category, District, Search, Free Only, Weekends, Saved)
+   - LocalStorage Bookmarks
+   - Real .ICS Calendar File Export (Apple / Google / Outlook)
+   ===================================================================== */
+
+const CATEGORY_META = {
+  concerts:  { label: 'Concerts',       cls: 'cat-concerts',  color: '#E62429', text: '#FFFFFF', short: '♪' },
+  edm:       { label: 'EDM & DJs',      cls: 'cat-edm',       color: '#FF6A00', text: '#FFFFFF', short: '♫' },
+  food:      { label: 'Food Fests',     cls: 'cat-food',      color: '#FFD400', text: '#111111', short: '★' },
+  markets:   { label: 'Markets',        cls: 'cat-markets',   color: '#00A859', text: '#FFFFFF', short: '✦' },
+  art:       { label: 'Art & Culture',  cls: 'cat-art',       color: '#009FE3', text: '#FFFFFF', short: '◆' },
+  nightlife: { label: 'Nightlife',      cls: 'cat-nightlife', color: '#E6007E', text: '#FFFFFF', short: '⚡' }
+};
+
+const EAT_TYPE_META = {
+  dining: { label: 'New Dining',        cls: 'eat-dining', short: '★' },
+  cafe:   { label: 'Café & Bakery',     cls: 'eat-cafe',   short: '☕' },
+  bar:    { label: 'New Bar',           cls: 'eat-bar',    short: '⚡' }
+};
+
+const MONTH_NAMES = [
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+  'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+];
+
+const I18N = {
+  en: {
+    tagline: 'HONG KONG EVENTS CALENDAR',
+    tab_cal: 'Calendar',
+    tab_list: 'Strip List',
+    tab_map: 'HK Map',
+    tab_eats: '★ New Eats',
+    btn_spin: '⚡ Spin My Night',
+    tab_saved: 'Saved',
+    cat_all: 'All Events',
+    cat_concerts: 'Concerts',
+    cat_edm: 'EDM & DJs',
+    cat_food: 'Food Fests',
+    cat_markets: 'Markets',
+    cat_art: 'Art & Culture',
+    cat_nightlife: 'Nightlife',
+    eat_all: 'All Spots',
+    eat_trending: '🔥 Blowing Up',
+    eat_new: 'Fresh This Month',
+    eat_missed: 'You Might Have Missed',
+    eat_dining: 'Dining',
+    eat_cafe: 'Cafés & Bakeries',
+    eat_bar: 'Bars',
+    eat_budget: 'Budget ($–$$)',
+    flt_free: '★ Free Only',
+    flt_gems: '◆ Hidden Gems',
+    flt_kid: 'Kid-Friendly',
+    flt_pet: 'Pet-Friendly',
+    flt_indoor: '☂ Rain-Safe',
+    flt_weekend: 'Weekends',
+    stamp_title: '★ HK FOODIE STAMP CARD',
+    flt_visited: '✓ Been There Only'
+  },
+  zh: {
+    tagline: '香港玩樂節目日曆',
+    tab_cal: '日曆',
+    tab_list: '節目表',
+    tab_map: '香港地圖',
+    tab_eats: '★ 新開餐廳',
+    btn_spin: '⚡ 今晚去邊',
+    tab_saved: '已收藏',
+    cat_all: '全部活動',
+    cat_concerts: '音樂會',
+    cat_edm: '電音 & DJ',
+    cat_food: '美食節',
+    cat_markets: '市集',
+    cat_art: '藝術文化',
+    cat_nightlife: '夜生活',
+    eat_all: '全部餐廳',
+    eat_trending: '🔥 人氣爆紅',
+    eat_new: '本月新開',
+    eat_missed: '必試遺珠',
+    eat_dining: '餐廳',
+    eat_cafe: '咖啡烘焙',
+    eat_bar: '酒吧',
+    eat_budget: '親民 ($–$$)',
+    flt_free: '★ 免費入場',
+    flt_gems: '◆ 隱世推介',
+    flt_kid: '親子友善',
+    flt_pet: '寵物友善',
+    flt_indoor: '☂ 室內避雨',
+    flt_weekend: '週末精選',
+    stamp_title: '★ 香港為食打卡冊',
+    flt_visited: '✓ 只睇已打卡'
+  }
+};
+
+const state = {
+  events: [],
+  spots: [],
+  lang: localStorage.getItem('hkpop_lang') || 'en',
+  view: 'calendar', // 'calendar' | 'list' | 'map' | 'eats'
+  year: 2026,
+  month: 11, // 0-indexed: 11 = December 2026
+  category: 'all',
+  eatsFilter: 'all', // 'all' | 'trending' | 'new' | 'missed' | 'dining' | 'cafe' | 'bar' | 'budget'
+  district: 'all',
+  search: '',
+  freeOnly: false,
+  gemsOnly: false,
+  kidOnly: false,
+  petOnly: false,
+  indoorOnly: false,
+  visitedOnly: false,
+  weekendOnly: false,
+  quickRange: 'none', // 'none' | 'tonight' | 'this_weekend'
+  calMode: window.innerWidth <= 480 ? 'ribbon' : 'grid', // 'grid' | 'ribbon'
+  mobileSelectedDate: null,
+  mapShowEats: false,
+  savedOnly: false,
+  savedIds: new Set(JSON.parse(localStorage.getItem('hkpop_saved') || '[]')),
+  visitedIds: new Set(JSON.parse(localStorage.getItem('hkpop_visited') || '[]')),
+  activeEvent: null,
+  spinVibe: 'surprise',
+  currentPlan: null,
+  map: null,
+  markersLayer: null
+};
+
+// DOM Elements
+const els = {
+  calView: document.getElementById('calendarView'),
+  listView: document.getElementById('listView'),
+  mapView: document.getElementById('mapView'),
+  eatsView: document.getElementById('eatsView'),
+  calGrid: document.getElementById('calGrid'),
+  desktopCal: document.getElementById('desktopCal'),
+  mobileCal: document.getElementById('mobileCal'),
+  btnCalGridMode: document.getElementById('btnCalGridMode'),
+  btnCalRibbonMode: document.getElementById('btnCalRibbonMode'),
+  mobileRibbon: document.getElementById('mobileRibbon'),
+  mobileAgenda: document.getElementById('mobileAgenda'),
+  listGrid: document.getElementById('listGrid'),
+  eatsTrendingSection: document.getElementById('eatsTrendingSection'),
+  eatsNewSection: document.getElementById('eatsNewSection'),
+  eatsMissedSection: document.getElementById('eatsMissedSection'),
+  eatsGridTrending: document.getElementById('eatsGridTrending'),
+  eatsGridNew: document.getElementById('eatsGridNew'),
+  eatsGridMissed: document.getElementById('eatsGridMissed'),
+  teaserGrid: document.getElementById('teaserGrid'),
+  eatsTeaser: document.getElementById('eatsTeaser'),
+  categoryStrip: document.getElementById('categoryStrip'),
+  eatsFilterStrip: document.getElementById('eatsFilterStrip'),
+  emptyState: document.getElementById('emptyState'),
+  monthHeading: document.getElementById('monthHeading'),
+  resultCaption: document.getElementById('resultCaption'),
+  districtSelect: document.getElementById('districtSelect'),
+  searchInput: document.getElementById('searchInput'),
+  btnFreeOnly: document.getElementById('btnFreeOnly'),
+  btnGemsOnly: document.getElementById('btnGemsOnly'),
+  btnKidOnly: document.getElementById('btnKidOnly'),
+  btnPetOnly: document.getElementById('btnPetOnly'),
+  btnIndoorOnly: document.getElementById('btnIndoorOnly'),
+  btnVisitedOnly: document.getElementById('btnVisitedOnly'),
+  btnWeekendOnly: document.getElementById('btnWeekendOnly'),
+  btnLangToggle: document.getElementById('btnLangToggle'),
+  btnSpinNight: document.getElementById('btnSpinNight'),
+  spinModal: document.getElementById('spinModal'),
+  spinPanels: document.getElementById('spinPanels'),
+  stampProgress: document.getElementById('stampProgress'),
+  btnModalVisited: document.getElementById('btnModalVisited'),
+  btnQuickTonight: document.getElementById('btnQuickTonight'),
+  btnQuickWeekend: document.getElementById('btnQuickWeekend'),
+  btnMapToggleEats: document.getElementById('btnMapToggleEats'),
+  btnModalShare: document.getElementById('btnModalShare'),
+  btnMobileFilters: document.getElementById('btnMobileFilters'),
+  filterInputs: document.getElementById('filterInputs'),
+  mobileSearchProxy: document.getElementById('mobileSearchProxy'),
+  activeFilterBadge: document.getElementById('activeFilterBadge'),
+  btnSavedFilter: document.getElementById('btnSavedFilter'),
+  savedCount: document.getElementById('savedCount'),
+  modal: document.getElementById('eventModal'),
+  modalTop: document.getElementById('modalTop'),
+  modalCat: document.getElementById('modalCat'),
+  modalTitle: document.getElementById('modalTitle'),
+  modalTitleZh: document.getElementById('modalTitleZh'),
+  modalTake: document.getElementById('modalTake'),
+  modalBlurb: document.getElementById('modalBlurb'),
+  modalDateTime: document.getElementById('modalDateTime'),
+  modalPrice: document.getElementById('modalPrice'),
+  modalVenue: document.getElementById('modalVenue'),
+  modalMtr: document.getElementById('modalMtr'),
+  btnModalSave: document.getElementById('btnModalSave'),
+  btnModalIcs: document.getElementById('btnModalIcs'),
+  btnModalLink: document.getElementById('btnModalLink')
+};
+
+/* ---------- Data Loading ---------- */
+async function loadEvents() {
+  try {
+    const res = await fetch('./data/events.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    state.events = await res.json();
+  } catch (err) {
+    if (Array.isArray(window.HK_EVENTS_FALLBACK)) {
+      state.events = window.HK_EVENTS_FALLBACK;
+    } else {
+      console.error('Failed to load events:', err);
+      state.events = [];
+    }
+  }
+
+  try {
+    const resSpots = await fetch('./data/new-spots.json', { cache: 'no-store' });
+    if (!resSpots.ok) throw new Error('HTTP ' + resSpots.status);
+    state.spots = await resSpots.json();
+  } catch (err) {
+    state.spots = Array.isArray(window.HK_SPOTS_FALLBACK) ? window.HK_SPOTS_FALLBACK : [];
+  }
+
+  populateDistricts();
+  updateSavedCounter();
+  applyLang();
+  render();
+  handleDeepLink();
+}
+
+function applyLang() {
+  const dict = I18N[state.lang] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  if (els.btnLangToggle) {
+    els.btnLangToggle.textContent = state.lang === 'zh' ? 'EN' : '繁體';
+  }
+}
+
+function primaryText(en, zh) {
+  return (state.lang === 'zh' && zh) ? zh : en;
+}
+
+function secondaryText(en, zh) {
+  return (state.lang === 'zh' && zh) ? en : (zh || '');
+}
+
+function renderFlags(item) {
+  const flags = [];
+  if (item.kid_friendly) flags.push(`<span class="mini-flag kid">${state.lang === 'zh' ? '親子' : 'Kid-Friendly'}</span>`);
+  if (item.pet_friendly) flags.push(`<span class="mini-flag pet">${state.lang === 'zh' ? '寵物友善' : 'Pet-Friendly'}</span>`);
+  if (item.indoor) flags.push(`<span class="mini-flag indoor">${state.lang === 'zh' ? '☂ 室內' : '☂ Rain-Safe'}</span>`);
+  if (item.cash_only) flags.push(`<span class="mini-flag cash">${state.lang === 'zh' ? '只收現金' : 'Cash Only'}</span>`);
+  if (item.booking) flags.push(`<span class="mini-flag book">${escapeHtml(item.booking)}</span>`);
+  return flags.length ? `<div class="tag-row">${flags.join('')}</div>` : '';
+}
+
+function populateDistricts() {
+  const districts = [...new Set([
+    ...state.events.map(e => e.district),
+    ...state.spots.map(s => s.district)
+  ])].sort();
+  districts.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = d;
+    els.districtSelect.appendChild(opt);
+  });
+}
+
+function getQuickDates() {
+  const allDates = [...new Set(state.events.map(e => e.date))].sort();
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const upcoming = allDates.filter(d => d >= todayIso);
+  const anchor = upcoming[0] || allDates[0] || todayIso;
+
+  if (state.quickRange === 'tonight') {
+    return new Set([allDates.includes(todayIso) ? todayIso : anchor]);
+  }
+  if (state.quickRange === 'this_weekend') {
+    const [ay, am, ad] = anchor.split('-').map(Number);
+    const dt = new Date(ay, am - 1, ad);
+    const dow = dt.getDay(); // 0=Sun..6=Sat
+    const daysToFri = dow === 0 ? -2 : (5 - dow);
+    const fri = new Date(ay, am - 1, ad + daysToFri);
+    const set = new Set();
+    for (let k = 0; k < 3; k++) {
+      const d = new Date(fri.getFullYear(), fri.getMonth(), fri.getDate() + k);
+      set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+    }
+    return set;
+  }
+  return null;
+}
+
+/* ---------- Filtering ---------- */
+function getFilteredEvents(limitToMonth = true) {
+  const q = state.search.trim().toLowerCase();
+  const quickSet = getQuickDates();
+  return state.events.filter(ev => {
+    const [y, m, d] = ev.date.split('-').map(Number);
+    if (quickSet) {
+      if (!quickSet.has(ev.date)) return false;
+    } else if (limitToMonth && (y !== state.year || (m - 1) !== state.month)) {
+      return false;
+    }
+    if (state.category !== 'all' && ev.category !== state.category) return false;
+    if (state.district !== 'all' && ev.district !== state.district) return false;
+    if (state.freeOnly && !ev.is_free) return false;
+    if (state.gemsOnly && !ev.gem) return false;
+    if (state.kidOnly && !ev.kid_friendly) return false;
+    if (state.petOnly && !ev.pet_friendly) return false;
+    if (state.indoorOnly && !ev.indoor) return false;
+    if (state.savedOnly && !state.savedIds.has(ev.id)) return false;
+    if (state.weekendOnly) {
+      const dow = new Date(y, m - 1, d).getDay();
+      if (dow !== 0 && dow !== 6) return false;
+    }
+    if (q) {
+      const hay = `${ev.title} ${ev.title_zh} ${ev.venue} ${ev.district} ${ev.blurb} ${ev.category}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+}
+
+function getFilteredSpots() {
+  const monthKey = `${state.year}-${String(state.month + 1).padStart(2, '0')}`;
+  const q = state.search.trim().toLowerCase();
+  return state.spots.filter(sp => {
+    if (sp.month !== monthKey) return false;
+    if (state.district !== 'all' && sp.district !== state.district) return false;
+    if (state.gemsOnly && !sp.gem) return false;
+    if (state.kidOnly && !sp.kid_friendly) return false;
+    if (state.petOnly && !sp.pet_friendly) return false;
+    if (state.indoorOnly && !sp.indoor) return false;
+    if (state.visitedOnly && !state.visitedIds.has(sp.id)) return false;
+    if (state.savedOnly && !state.savedIds.has(sp.id)) return false;
+    if (state.eatsFilter === 'budget') {
+      if (sp.price_tier === '$$$') return false;
+    } else if (state.eatsFilter === 'trending' || state.eatsFilter === 'new' || state.eatsFilter === 'missed') {
+      const sec = sp.section || 'new';
+      if (sec !== state.eatsFilter) return false;
+    } else if (state.eatsFilter !== 'all' && sp.type !== state.eatsFilter) {
+      return false;
+    }
+    if (q) {
+      const hay = `${sp.name} ${sp.name_zh} ${sp.cuisine} ${sp.district} ${sp.must_try}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function updateMobileFilterBadge() {
+  if (!els.activeFilterBadge) return;
+  let count = 0;
+  if (state.district !== 'all') count++;
+  if (state.freeOnly) count++;
+  if (state.gemsOnly) count++;
+  if (state.kidOnly) count++;
+  if (state.petOnly) count++;
+  if (state.indoorOnly) count++;
+  if (state.weekendOnly) count++;
+  els.activeFilterBadge.textContent = String(count);
+  els.activeFilterBadge.classList.toggle('hidden', count === 0);
+}
+
+/* ---------- Master Render ---------- */
+function render() {
+  updateMobileFilterBadge();
+  els.monthHeading.textContent = `${MONTH_NAMES[state.month]} ${state.year}`;
+  const isEats = state.view === 'eats';
+
+  // Swap event vs New Eats controls cleanly so the deck stays uncluttered
+  els.categoryStrip.classList.toggle('hidden', isEats);
+  els.eatsFilterStrip.classList.toggle('hidden', !isEats);
+  els.btnFreeOnly.classList.toggle('hidden', isEats);
+  els.btnWeekendOnly.classList.toggle('hidden', isEats);
+
+  els.calView.classList.toggle('hidden', state.view !== 'calendar');
+  els.listView.classList.toggle('hidden', state.view !== 'list');
+  els.mapView.classList.toggle('hidden', state.view !== 'map');
+  els.eatsView.classList.toggle('hidden', !isEats);
+
+  if (isEats) {
+    const spots = getFilteredSpots();
+    els.resultCaption.textContent = `${spots.length} NEW SPOT${spots.length === 1 ? '' : 'S'} IN ${MONTH_NAMES[state.month]}`;
+    els.emptyState.classList.toggle('hidden', spots.length > 0);
+    renderEats(spots);
+    return;
+  }
+
+  const events = getFilteredEvents(true);
+  const freeCount = events.filter(e => e.is_free).length;
+
+  els.resultCaption.textContent = `${events.length} EVENT${events.length === 1 ? '' : 'S'} IN ${MONTH_NAMES[state.month]} (${freeCount} FREE)`;
+
+  const showEmpty = events.length === 0 && state.view !== 'calendar';
+  els.emptyState.classList.toggle('hidden', !showEmpty);
+
+  if (state.view === 'calendar') {
+    const isRibbon = state.calMode === 'ribbon';
+    els.desktopCal.classList.toggle('force-hide', isRibbon);
+    els.desktopCal.classList.toggle('force-show', !isRibbon);
+    els.mobileCal.classList.toggle('force-show', isRibbon);
+    els.mobileCal.classList.toggle('force-hide', !isRibbon);
+    els.btnCalGridMode.classList.toggle('active', !isRibbon);
+    els.btnCalRibbonMode.classList.toggle('active', isRibbon);
+    renderCalendar(events);
+    renderMobileCalendar(events);
+    renderEatsTeaser();
+  } else if (state.view === 'list') {
+    renderList(events);
+  } else if (state.view === 'map') {
+    renderMap(events);
+  }
+}
+
+/* ---------- View 1: Calendar Grid ---------- */
+function renderCalendar(events) {
+  els.calGrid.innerHTML = '';
+
+  const byDate = {};
+  events.forEach(ev => {
+    if (!byDate[ev.date]) byDate[ev.date] = [];
+    byDate[ev.date].push(ev);
+  });
+
+  const firstDay = new Date(state.year, state.month, 1);
+  const startDow = firstDay.getDay();
+  const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+  const prevMonthDays = new Date(state.year, state.month, 0).getDate();
+
+  const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell';
+
+    let dayNum, cellYear = state.year, cellMonth = state.month, isOther = false;
+    if (i < startDow) {
+      dayNum = prevMonthDays - startDow + i + 1;
+      isOther = true;
+    } else if (i >= startDow + daysInMonth) {
+      dayNum = i - (startDow + daysInMonth) + 1;
+      isOther = true;
+    } else {
+      dayNum = i - startDow + 1;
+    }
+
+    const dow = i % 7;
+    if (dow === 0 || dow === 6) cell.classList.add('is-weekend');
+    if (isOther) cell.classList.add('other-month');
+
+    const dateStr = !isOther
+      ? `${cellYear}-${String(cellMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`
+      : null;
+
+    const dayEvents = dateStr ? (byDate[dateStr] || []) : [];
+    if (dayEvents.length > 0) cell.classList.add('has-events');
+
+    const head = document.createElement('div');
+    head.className = 'cal-cell-head';
+    head.innerHTML = `<span class="cal-day-num">${dayNum}</span>` +
+      (dayEvents.length > 0 ? `<span class="cal-day-badge">${dayEvents.length}</span>` : '');
+    cell.appendChild(head);
+
+    const MAX_VISIBLE = 3;
+    dayEvents.slice(0, MAX_VISIBLE).forEach(ev => {
+      const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+      const chip = document.createElement('button');
+      chip.className = `cal-event-chip ${meta.cls}`;
+      chip.title = `${primaryText(ev.title, ev.title_zh)} (${ev.venue} · ${ev.price})`;
+      chip.textContent = `${ev.is_free ? '★ ' : ''}${primaryText(ev.title, ev.title_zh)}`;
+      chip.addEventListener('click', () => openModal(ev));
+      cell.appendChild(chip);
+    });
+
+    if (dayEvents.length > MAX_VISIBLE) {
+      const moreBtn = document.createElement('button');
+      moreBtn.className = 'cal-more-btn';
+      moreBtn.textContent = `+${dayEvents.length - MAX_VISIBLE} MORE →`;
+      moreBtn.addEventListener('click', () => openDayModal(dateStr, dayEvents));
+      cell.appendChild(moreBtn);
+    }
+
+    els.calGrid.appendChild(cell);
+  }
+}
+
+/* ---------- View 1b: Mobile Day Ribbon & Agenda (<640px) ---------- */
+function renderMobileCalendar(events) {
+  if (!els.mobileRibbon || !els.mobileAgenda) return;
+  els.mobileRibbon.innerHTML = '';
+  els.mobileAgenda.innerHTML = '';
+
+  const byDate = {};
+  events.forEach(ev => {
+    if (!byDate[ev.date]) byDate[ev.date] = [];
+    byDate[ev.date].push(ev);
+  });
+  const dates = Object.keys(byDate).sort();
+
+  if (dates.length === 0) {
+    els.mobileAgenda.innerHTML = `<div class="empty-state"><h3>NO EVENTS</h3><p>Try another filter or month.</p></div>`;
+    return;
+  }
+
+  if (!state.mobileSelectedDate || !byDate[state.mobileSelectedDate]) {
+    state.mobileSelectedDate = dates[0];
+  }
+
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  dates.forEach(dateStr => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dow = days[new Date(y, m - 1, d).getDay()];
+    const btn = document.createElement('button');
+    btn.className = `ribbon-day ${dateStr === state.mobileSelectedDate ? 'active' : ''}`;
+    btn.innerHTML = `<small>${dow}</small><strong>${String(d).padStart(2, '0')}</strong><span class="ribbon-count">${byDate[dateStr].length}</span>`;
+    btn.addEventListener('click', () => {
+      state.mobileSelectedDate = dateStr;
+      renderMobileCalendar(events);
+    });
+    els.mobileRibbon.appendChild(btn);
+  });
+
+  (byDate[state.mobileSelectedDate] || []).forEach(ev => {
+    const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+    const item = document.createElement('button');
+    item.className = 'day-list-item';
+    item.innerHTML = `
+      <div>
+        <div style="font-weight:700;font-size:14px;">${escapeHtml(ev.title)}</div>
+        <div style="font-size:11.5px;color:#555;margin-top:2px;">${escapeHtml(ev.time)} · ${escapeHtml(ev.venue)} (${escapeHtml(ev.district)})</div>
+      </div>
+      <span class="day-list-pill ${meta.cls}">${meta.short} ${ev.is_free ? 'FREE' : escapeHtml(ev.price)}</span>
+    `;
+    item.addEventListener('click', () => openModal(ev));
+    els.mobileAgenda.appendChild(item);
+  });
+}
+
+/* ---------- View 2: Comic Strip List ---------- */
+function renderList(events) {
+  els.listGrid.innerHTML = '';
+  events.forEach(ev => {
+    const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+    const isSaved = state.savedIds.has(ev.id);
+
+    const card = document.createElement('article');
+    card.className = 'comic-card';
+    const takeHtml = ev.our_take
+      ? `<div class="insider-bubble"><span class="insider-label">HK POP! TAKE</span>${escapeHtml(ev.our_take)}</div>`
+      : '';
+    const flagsHtml = renderFlags(ev);
+    card.innerHTML = `
+      <div class="card-banner ${meta.cls}">
+        <span class="card-cat-label">${meta.short} ${meta.label}</span>
+        <span class="card-date-tag">${formatPrettyDate(ev.date)}</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">${escapeHtml(primaryText(ev.title, ev.title_zh))} ${isSaved ? '★' : ''}</h3>
+        <div class="card-title-zh">${escapeHtml(secondaryText(ev.title, ev.title_zh))}</div>
+        ${flagsHtml}
+        ${takeHtml}
+        <p class="card-blurb">${escapeHtml(ev.blurb)}</p>
+        <div class="card-meta">
+          <span>${escapeHtml(ev.venue)} · ${escapeHtml(ev.district)}</span>
+          <span class="price-burst ${ev.is_free ? 'free' : ''}">${ev.is_free ? 'FREE!' : escapeHtml(ev.price)}</span>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(ev));
+    els.listGrid.appendChild(card);
+  });
+}
+
+/* ---------- View 3: Free Leaflet Map ---------- */
+function renderMap(events) {
+  if (typeof L === 'undefined') return;
+
+  if (!state.map) {
+    state.map = L.map('hkMap').setView([22.295, 114.172], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(state.map);
+    state.markersLayer = L.layerGroup().addTo(state.map);
+  }
+
+  state.map.invalidateSize();
+  state.markersLayer.clearLayers();
+
+  const bounds = [];
+  events.forEach(ev => {
+    if (typeof ev.lat !== 'number' || typeof ev.lng !== 'number') return;
+    const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+    const icon = L.divIcon({
+      className: 'comic-pin-wrap',
+      html: `<div class="comic-pin" style="background:${meta.color};color:${meta.text}">${meta.short}</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+
+    const marker = L.marker([ev.lat, ev.lng], { icon }).addTo(state.markersLayer);
+    marker.bindTooltip(`<strong>${escapeHtml(ev.title)}</strong><br>${formatPrettyDate(ev.date)} · ${escapeHtml(ev.price)}`, {
+      direction: 'top',
+      offset: [0, -10]
+    });
+    marker.on('click', () => openModal(ev));
+    bounds.push([ev.lat, ev.lng]);
+  });
+
+  if (state.mapShowEats) {
+    getFilteredSpots().forEach(sp => {
+      if (typeof sp.lat !== 'number' || typeof sp.lng !== 'number') return;
+      const eatIcon = L.divIcon({
+        className: 'comic-pin-wrap',
+        html: `<div class="comic-pin eat-pin">🍽</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+      const m = L.marker([sp.lat, sp.lng], { icon: eatIcon }).addTo(state.markersLayer);
+      m.bindTooltip(`<strong>${escapeHtml(sp.name)}</strong><br>${escapeHtml(sp.cuisine)} · ${escapeHtml(sp.price_tier)}`, {
+        direction: 'top',
+        offset: [0, -10]
+      });
+      m.on('click', () => jumpToSpot(sp.id));
+      bounds.push([sp.lat, sp.lng]);
+    });
+  }
+
+  setTimeout(() => {
+    state.map.invalidateSize();
+    if (bounds.length > 0) {
+      state.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    }
+  }, 80);
+}
+
+/* ---------- View 4: Monthly New Eats & Teaser ---------- */
+function renderEatsTeaser() {
+  const monthKey = `${state.year}-${String(state.month + 1).padStart(2, '0')}`;
+  const monthSpots = state.spots.filter(s => s.month === monthKey);
+  if (monthSpots.length === 0) {
+    els.eatsTeaser.classList.add('hidden');
+    return;
+  }
+  els.eatsTeaser.classList.remove('hidden');
+  els.teaserGrid.innerHTML = '';
+
+  monthSpots.slice(0, 3).forEach(sp => {
+    const meta = EAT_TYPE_META[sp.type] || EAT_TYPE_META.dining;
+    const card = document.createElement('div');
+    card.className = 'teaser-mini';
+    card.innerHTML = `
+      <div class="teaser-mini-top">
+        <span>${meta.short} ${escapeHtml(sp.cuisine)}</span>
+        <span>${escapeHtml(sp.district)} · ${escapeHtml(sp.price_tier)}</span>
+      </div>
+      <div class="teaser-mini-name">${escapeHtml(sp.name)} <span style="font-weight:500;color:#555;font-size:12px;">${escapeHtml(sp.name_zh)}</span></div>
+      <div class="teaser-mini-hook"><strong>Order:</strong> ${escapeHtml(sp.must_try)}</div>
+    `;
+    card.addEventListener('click', () => switchView('eats'));
+    els.teaserGrid.appendChild(card);
+  });
+}
+
+function buildSpotCard(sp) {
+  const meta = EAT_TYPE_META[sp.type] || EAT_TYPE_META.dining;
+  const isSaved = state.savedIds.has(sp.id);
+  const isVisited = state.visitedIds.has(sp.id);
+  const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sp.name + ' ' + sp.district + ' Hong Kong')}`;
+
+  const card = document.createElement('article');
+  card.className = 'eat-card';
+  card.dataset.spotId = sp.id;
+  const imgHtml = sp.image
+    ? `<img src="${escapeHtml(sp.image)}" alt="${escapeHtml(sp.name)}" loading="lazy" onerror="this.remove()" />`
+    : '';
+  const stampHtml = isVisited
+    ? `<div class="been-stamp">${state.lang === 'zh' ? '已打卡 ✓' : 'BEEN THERE ✓'}</div>`
+    : '';
+  const takeHtml = sp.our_take
+    ? `<div class="insider-bubble"><span class="insider-label">HK POP! TAKE</span>${escapeHtml(sp.our_take)}</div>`
+    : '';
+  const flagsHtml = renderFlags(sp);
+  card.innerHTML = `
+    <div class="eat-hero">
+      ${imgHtml}
+      ${stampHtml}
+      <div class="eat-hero-badges">
+        <span class="eat-type ${meta.cls}">${meta.short} ${meta.label}</span>
+        <span class="eat-price">${escapeHtml(sp.price_tier)} · ${escapeHtml(sp.district)}</span>
+      </div>
+    </div>
+    <div class="eat-body">
+      <div class="eat-name-row">
+        <h3 class="eat-name">${escapeHtml(primaryText(sp.name, sp.name_zh))}</h3>
+        <span class="eat-cuisine">${escapeHtml(sp.cuisine)}</span>
+      </div>
+      <div class="card-title-zh">${escapeHtml(secondaryText(sp.name, sp.name_zh))}</div>
+      ${flagsHtml}
+      ${takeHtml}
+      <div class="eat-order-box">
+        <span class="eat-order-label">${state.lang === 'zh' ? '必點推介!' : 'ORDER THIS!'}</span>${escapeHtml(sp.must_try)}
+      </div>
+      <div class="eat-loc">MTR: ${escapeHtml(sp.mtr)}</div>
+      <div class="eat-actions">
+        <button class="comic-btn ${isSaved ? 'active' : 'btn-yellow'}" data-save-spot="${sp.id}">${isSaved ? '★ Saved!' : '☆ Save'}</button>
+        <button class="comic-btn ${isVisited ? 'active' : ''}" data-visit-spot="${sp.id}">${isVisited ? (state.lang === 'zh' ? '✓ 已打卡' : '✓ Been There') : (state.lang === 'zh' ? '打卡' : '✓ Stamp')}</button>
+        <button class="comic-btn" data-share-spot="${sp.id}">Share ↗</button>
+        <a class="comic-btn btn-cyan" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">Maps ↗</a>
+        <a class="comic-btn" href="${escapeHtml(sp.url)}" target="_blank" rel="noopener noreferrer">Info ↗</a>
+      </div>
+    </div>
+  `;
+  card.querySelector('[data-save-spot]').addEventListener('click', () => {
+    toggleSaveById(sp.id);
+  });
+  card.querySelector('[data-visit-spot]').addEventListener('click', () => {
+    toggleVisitedById(sp.id);
+  });
+  card.querySelector('[data-share-spot]').addEventListener('click', e => {
+    shareItem({
+      title: `${sp.name} — HK POP!`,
+      text: `${sp.name} (${sp.district}): ${sp.our_take || sp.must_try}`,
+      hash: `#spot=${sp.id}`,
+      buttonEl: e.currentTarget
+    });
+  });
+  return card;
+}
+
+function renderEats(spots) {
+  const monthKey = `${state.year}-${String(state.month + 1).padStart(2, '0')}`;
+  const monthAll = state.spots.filter(s => s.month === monthKey);
+  const triedCount = monthAll.filter(s => state.visitedIds.has(s.id)).length;
+  if (els.stampProgress) {
+    els.stampProgress.textContent = state.lang === 'zh'
+      ? `本月已試 ${triedCount} / ${monthAll.length} 間`
+      : `${triedCount} / ${monthAll.length} TRIED THIS MONTH`;
+  }
+
+  const trendingSpots = spots.filter(s => s.section === 'trending');
+  const freshSpots = spots.filter(s => (s.section || 'new') === 'new');
+  const missedSpots = spots.filter(s => s.section === 'missed');
+
+  els.eatsTrendingSection.classList.toggle('hidden', trendingSpots.length === 0);
+  els.eatsNewSection.classList.toggle('hidden', freshSpots.length === 0);
+  els.eatsMissedSection.classList.toggle('hidden', missedSpots.length === 0);
+
+  els.eatsGridTrending.innerHTML = '';
+  trendingSpots.forEach(sp => els.eatsGridTrending.appendChild(buildSpotCard(sp)));
+
+  els.eatsGridNew.innerHTML = '';
+  freshSpots.forEach(sp => els.eatsGridNew.appendChild(buildSpotCard(sp)));
+
+  els.eatsGridMissed.innerHTML = '';
+  missedSpots.forEach(sp => els.eatsGridMissed.appendChild(buildSpotCard(sp)));
+}
+
+function switchView(viewName) {
+  state.view = viewName;
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  render();
+}
+
+function toggleSaveById(id) {
+  if (state.savedIds.has(id)) {
+    state.savedIds.delete(id);
+  } else {
+    state.savedIds.add(id);
+  }
+  localStorage.setItem('hkpop_saved', JSON.stringify([...state.savedIds]));
+  updateSavedCounter();
+  render();
+}
+
+function toggleVisitedById(id) {
+  if (state.visitedIds.has(id)) {
+    state.visitedIds.delete(id);
+  } else {
+    state.visitedIds.add(id);
+  }
+  localStorage.setItem('hkpop_visited', JSON.stringify([...state.visitedIds]));
+  syncModalSaveButton();
+  render();
+}
+
+/* ---------- ⚡ SPIN MY NIGHT (3-Panel Comic Strip Planner) ---------- */
+function pickRandom(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateSpinPlan(vibe) {
+  state.spinVibe = vibe;
+  const spots = state.spots;
+  const events = state.events;
+
+  let eatPool = spots.filter(s => s.type !== 'bar');
+  let goPool = events;
+  let capPool = spots.filter(s => s.type === 'bar' || s.type === 'cafe');
+
+  if (vibe === 'edm') {
+    eatPool = spots.filter(s => s.district === 'Central' || s.district === 'TST & Yau Ma Tei');
+    goPool = events.filter(e => e.category === 'edm');
+    capPool = spots.filter(s => s.type === 'bar' || s.id.includes('sun-hing'));
+  } else if (vibe === 'date') {
+    eatPool = spots.filter(s => s.price_tier !== '$' && s.type === 'dining');
+    goPool = events.filter(e => e.category === 'concerts' || e.category === 'art');
+    capPool = spots.filter(s => s.type === 'bar');
+  } else if (vibe === 'cheap') {
+    eatPool = spots.filter(s => s.price_tier === '$' || s.price_tier === '$$');
+    goPool = events.filter(e => e.is_free || e.category === 'art' || e.category === 'markets');
+    capPool = spots.filter(s => s.type === 'cafe');
+  } else if (vibe === 'family') {
+    eatPool = spots.filter(s => s.kid_friendly || s.pet_friendly);
+    goPool = events.filter(e => e.kid_friendly || e.pet_friendly);
+    capPool = spots.filter(s => s.type === 'cafe' && (s.kid_friendly || s.pet_friendly));
+  }
+
+  const p1 = pickRandom(eatPool.length ? eatPool : spots);
+  const sameDistrictEvents = p1 ? goPool.filter(e => e.district === p1.district) : [];
+  const p2 = pickRandom(sameDistrictEvents.length ? sameDistrictEvents : (goPool.length ? goPool : events));
+  const capFiltered = capPool.filter(s => !p1 || s.id !== p1.id);
+  const p3 = pickRandom(capFiltered.length ? capFiltered : spots);
+
+  state.currentPlan = { p1, p2, p3, vibe };
+  renderSpinPanels();
+}
+
+function renderSpinPanels() {
+  const plan = state.currentPlan;
+  if (!plan || !els.spinPanels) return;
+  const labels = state.lang === 'zh'
+    ? ['01 · 食先', '02 · 主場', '03 · 續攤']
+    : ['01 · EAT', '02 · GO', '03 · NIGHTCAP'];
+
+  const panels = [
+    { head: labels[0], cls: 'halftone-yellow', item: plan.p1, isEvent: false },
+    { head: labels[1], cls: 'halftone-cyan',   item: plan.p2, isEvent: true },
+    { head: labels[2], cls: 'halftone-red',    item: plan.p3, isEvent: false }
+  ];
+
+  els.spinPanels.innerHTML = '';
+  panels.forEach(p => {
+    const it = p.item;
+    if (!it) return;
+    const title = p.isEvent ? primaryText(it.title, it.title_zh) : primaryText(it.name, it.name_zh);
+    const meta = p.isEvent
+      ? `${formatPrettyDate(it.date)} · ${it.venue} (${it.district})`
+      : `${it.district} · ${it.price_tier} · ${it.mtr}`;
+    const note = it.our_take || (p.isEvent ? it.blurb : it.must_try);
+
+    const card = document.createElement('div');
+    card.className = 'strip-panel';
+    card.innerHTML = `
+      <div class="strip-panel-head ${p.cls}">
+        <span>${p.head}</span>
+        <span style="font-size:12px;font-family:var(--font-mono);">${escapeHtml(it.district)}</span>
+      </div>
+      <div class="strip-panel-body">
+        <div class="strip-panel-title">${escapeHtml(title)}</div>
+        <div class="strip-panel-meta">${escapeHtml(meta)}</div>
+        <div class="strip-panel-note">${escapeHtml(note)}</div>
+      </div>
+    `;
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      els.spinModal.classList.remove('open');
+      if (p.isEvent) openModal(it);
+      else jumpToSpot(it.id);
+    });
+    els.spinPanels.appendChild(card);
+  });
+}
+
+function jumpToSpot(spotId) {
+  switchView('eats');
+  setTimeout(() => {
+    const el = document.querySelector(`[data-spot-id="${CSS.escape(spotId)}"]`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('spot-highlight');
+      setTimeout(() => el.classList.remove('spot-highlight'), 2400);
+    }
+  }, 80);
+}
+
+async function shareItem({ title, text, hash, buttonEl }) {
+  const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url: shareUrl });
+      return;
+    } catch (_) {
+      // User cancelled or fallback to clipboard
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    if (buttonEl) {
+      const orig = buttonEl.textContent;
+      buttonEl.textContent = '✓ Link Copied!';
+      setTimeout(() => { buttonEl.textContent = orig; }, 1600);
+    }
+  } catch (_) {
+    window.location.hash = hash;
+  }
+}
+
+function handleDeepLink() {
+  const h = window.location.hash || '';
+  if (h.startsWith('#event=')) {
+    const id = decodeURIComponent(h.slice('#event='.length));
+    const ev = state.events.find(e => e.id === id);
+    if (ev) {
+      const [y, m] = ev.date.split('-').map(Number);
+      state.year = y;
+      state.month = m - 1;
+      render();
+      openModal(ev);
+    }
+  } else if (h.startsWith('#spot=')) {
+    const id = decodeURIComponent(h.slice('#spot='.length));
+    const sp = state.spots.find(s => s.id === id);
+    if (sp) {
+      const [y, m] = sp.month.split('-').map(Number);
+      state.year = y;
+      state.month = m - 1;
+      jumpToSpot(id);
+    }
+  }
+}
+
+/* ---------- Modal + Day Overflow Popout + Save + .ICS Export ---------- */
+function openDayModal(dateStr, dayEvents) {
+  state.activeEvent = null;
+  els.modalTop.className = 'modal-top halftone-yellow';
+  els.modalCat.textContent = `${formatPrettyDate(dateStr)} · ${dayEvents.length} EVENTS`;
+  els.modalTitle.textContent = `Everything on ${formatPrettyDate(dateStr)}`;
+  els.modalTitleZh.textContent = 'Click any event below for details & .ICS export';
+  els.modalTake.classList.add('hidden');
+  els.modalBlurb.classList.add('hidden');
+  document.querySelector('.detail-grid').classList.add('hidden');
+  document.querySelector('.modal-actions').classList.add('hidden');
+
+  let stack = document.getElementById('dayListStack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'dayListStack';
+    stack.className = 'day-list-stack';
+    els.modalBlurb.parentNode.insertBefore(stack, els.modalBlurb);
+  }
+  stack.classList.remove('hidden');
+  stack.innerHTML = '';
+
+  dayEvents.forEach(ev => {
+    const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+    const item = document.createElement('button');
+    item.className = 'day-list-item';
+    item.innerHTML = `
+      <div>
+        <div style="font-weight:700;font-size:14px;">${escapeHtml(ev.title)}</div>
+        <div style="font-size:11.5px;color:#555;margin-top:2px;">${escapeHtml(ev.time)} · ${escapeHtml(ev.venue)} (${escapeHtml(ev.district)})</div>
+      </div>
+      <span class="day-list-pill ${meta.cls}">${meta.short} ${ev.is_free ? 'FREE' : escapeHtml(ev.price)}</span>
+    `;
+    item.addEventListener('click', () => openModal(ev));
+    stack.appendChild(item);
+  });
+
+  els.modal.classList.add('open');
+}
+
+function openModal(ev) {
+  state.activeEvent = ev;
+  const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+  const stack = document.getElementById('dayListStack');
+  if (stack) stack.classList.add('hidden');
+  els.modalBlurb.classList.remove('hidden');
+  document.querySelector('.detail-grid').classList.remove('hidden');
+  document.querySelector('.modal-actions').classList.remove('hidden');
+
+  els.modalTop.className = `modal-top ${meta.cls}`;
+  els.modalCat.textContent = `${meta.short} ${meta.label.toUpperCase()}`;
+  els.modalTitle.textContent = ev.title;
+  els.modalTitleZh.textContent = ev.title_zh;
+  if (ev.our_take) {
+    els.modalTake.innerHTML = `<span class="insider-label">HK POP! TAKE</span>${escapeHtml(ev.our_take)}`;
+    els.modalTake.classList.remove('hidden');
+  } else {
+    els.modalTake.classList.add('hidden');
+  }
+  els.modalBlurb.textContent = ev.blurb;
+  els.modalDateTime.textContent = `${formatPrettyDate(ev.date)} · ${ev.time}`;
+  els.modalPrice.textContent = ev.is_free ? 'FREE ADMISSION!' : ev.price;
+  els.modalVenue.textContent = `${ev.venue} (${ev.district})`;
+  els.modalMtr.textContent = ev.mtr;
+  els.btnModalLink.href = ev.url || '#';
+
+  syncModalSaveButton();
+  els.modal.classList.add('open');
+}
+
+function closeModal() {
+  els.modal.classList.remove('open');
+  state.activeEvent = null;
+}
+
+function syncModalSaveButton() {
+  if (!state.activeEvent) return;
+  const saved = state.savedIds.has(state.activeEvent.id);
+  els.btnModalSave.textContent = saved ? '★ Saved!' : '☆ Save Event';
+  els.btnModalSave.classList.toggle('active', saved);
+  if (els.btnModalVisited) {
+    const visited = state.visitedIds.has(state.activeEvent.id);
+    els.btnModalVisited.textContent = visited ? '✓ Been There!' : '✓ Been There';
+    els.btnModalVisited.classList.toggle('active', visited);
+  }
+}
+
+function toggleSaveActive() {
+  if (!state.activeEvent) return;
+  const id = state.activeEvent.id;
+  if (state.savedIds.has(id)) {
+    state.savedIds.delete(id);
+  } else {
+    state.savedIds.add(id);
+  }
+  localStorage.setItem('hkpop_saved', JSON.stringify([...state.savedIds]));
+  updateSavedCounter();
+  syncModalSaveButton();
+  render();
+}
+
+function updateSavedCounter() {
+  els.savedCount.textContent = String(state.savedIds.size);
+}
+
+function downloadIcs(ev) {
+  const dateCompact = ev.date.replace(/-/g, '');
+  const timeMatch = ev.time.match(/(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})/);
+  let dtStart = `DTSTART;VALUE=DATE:${dateCompact}`;
+  let dtEnd = `DTEND;VALUE=DATE:${dateCompact}`;
+
+  if (timeMatch) {
+    const [, sh, sm, eh, em] = timeMatch;
+    dtStart = `DTSTART;TZID=Asia/Hong_Kong:${dateCompact}T${sh}${sm}00`;
+    dtEnd = `DTEND;TZID=Asia/Hong_Kong:${dateCompact}T${eh}${em}00`;
+  }
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//HK POP!//Hong Kong Events Calendar//EN',
+    'BEGIN:VEVENT',
+    `UID:${ev.id}@hkpop.local`,
+    dtStart,
+    dtEnd,
+    `SUMMARY:${ev.title} (${ev.title_zh})`,
+    `LOCATION:${ev.venue}, ${ev.district}, Hong Kong`,
+    `DESCRIPTION:${ev.blurb}\\nMTR: ${ev.mtr}\\nPrice: ${ev.price}\\nInfo: ${ev.url}`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${ev.id}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Utilities ---------- */
+function formatPrettyDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  return `${days[dt.getDay()]} · ${MONTH_NAMES[m - 1]} ${String(d).padStart(2, '0')}`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ---------- Event Listeners ---------- */
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+document.getElementById('btnTeaserAll').addEventListener('click', () => switchView('eats'));
+
+document.querySelectorAll('#categoryStrip .cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    state.category = pill.dataset.cat;
+    document.querySelectorAll('#categoryStrip .cat-pill').forEach(p => p.classList.toggle('active', p === pill));
+    render();
+  });
+});
+
+document.querySelectorAll('#eatsFilterStrip .cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    state.eatsFilter = pill.dataset.eats;
+    document.querySelectorAll('#eatsFilterStrip .cat-pill').forEach(p => p.classList.toggle('active', p === pill));
+    render();
+  });
+});
+
+els.districtSelect.addEventListener('change', e => {
+  state.district = e.target.value;
+  render();
+});
+
+els.searchInput.addEventListener('input', e => {
+  state.search = e.target.value;
+  if (els.mobileSearchProxy) els.mobileSearchProxy.value = state.search;
+  render();
+});
+
+if (els.mobileSearchProxy) {
+  els.mobileSearchProxy.addEventListener('input', e => {
+    state.search = e.target.value;
+    els.searchInput.value = state.search;
+    render();
+  });
+}
+
+if (els.btnMobileFilters) {
+  els.btnMobileFilters.addEventListener('click', () => {
+    const open = els.filterInputs.classList.toggle('mobile-open');
+    els.btnMobileFilters.classList.toggle('active', open);
+    els.btnMobileFilters.setAttribute('aria-expanded', String(open));
+  });
+}
+
+els.btnFreeOnly.addEventListener('click', () => {
+  state.freeOnly = !state.freeOnly;
+  els.btnFreeOnly.classList.toggle('active', state.freeOnly);
+  els.btnFreeOnly.setAttribute('aria-pressed', String(state.freeOnly));
+  render();
+});
+
+els.btnGemsOnly.addEventListener('click', () => {
+  state.gemsOnly = !state.gemsOnly;
+  els.btnGemsOnly.classList.toggle('active', state.gemsOnly);
+  els.btnGemsOnly.setAttribute('aria-pressed', String(state.gemsOnly));
+  render();
+});
+
+els.btnKidOnly.addEventListener('click', () => {
+  state.kidOnly = !state.kidOnly;
+  els.btnKidOnly.classList.toggle('active', state.kidOnly);
+  els.btnKidOnly.setAttribute('aria-pressed', String(state.kidOnly));
+  render();
+});
+
+els.btnPetOnly.addEventListener('click', () => {
+  state.petOnly = !state.petOnly;
+  els.btnPetOnly.classList.toggle('active', state.petOnly);
+  els.btnPetOnly.setAttribute('aria-pressed', String(state.petOnly));
+  render();
+});
+
+els.btnIndoorOnly.addEventListener('click', () => {
+  state.indoorOnly = !state.indoorOnly;
+  els.btnIndoorOnly.classList.toggle('active', state.indoorOnly);
+  els.btnIndoorOnly.setAttribute('aria-pressed', String(state.indoorOnly));
+  render();
+});
+
+if (els.btnVisitedOnly) {
+  els.btnVisitedOnly.addEventListener('click', () => {
+    state.visitedOnly = !state.visitedOnly;
+    els.btnVisitedOnly.classList.toggle('active', state.visitedOnly);
+    els.btnVisitedOnly.setAttribute('aria-pressed', String(state.visitedOnly));
+    render();
+  });
+}
+
+if (els.btnLangToggle) {
+  els.btnLangToggle.addEventListener('click', () => {
+    state.lang = state.lang === 'en' ? 'zh' : 'en';
+    localStorage.setItem('hkpop_lang', state.lang);
+    applyLang();
+    render();
+  });
+}
+
+if (els.btnSpinNight) {
+  els.btnSpinNight.addEventListener('click', () => {
+    generateSpinPlan(state.spinVibe);
+    els.spinModal.classList.add('open');
+  });
+}
+
+document.getElementById('spinClose')?.addEventListener('click', () => {
+  els.spinModal.classList.remove('open');
+});
+els.spinModal?.addEventListener('click', e => {
+  if (e.target === els.spinModal) els.spinModal.classList.remove('open');
+});
+document.querySelectorAll('#spinVibes .cat-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#spinVibes .cat-pill').forEach(b => b.classList.toggle('active', b === btn));
+    generateSpinPlan(btn.dataset.vibe);
+  });
+});
+document.getElementById('btnRespin')?.addEventListener('click', () => generateSpinPlan(state.spinVibe));
+document.getElementById('btnSharePlan')?.addEventListener('click', e => {
+  const p = state.currentPlan;
+  if (!p) return;
+  const lines = [
+    '⚡ HK POP! Tonight Plan:',
+    p.p1 ? `1) Eat: ${p.p1.name} (${p.p1.district})` : '',
+    p.p2 ? `2) Go: ${p.p2.title} @ ${p.p2.venue}` : '',
+    p.p3 ? `3) Nightcap: ${p.p3.name} (${p.p3.district})` : ''
+  ].filter(Boolean).join('\n');
+  shareItem({
+    title: 'HK POP! — My 3-Panel HK Night Plan',
+    text: lines,
+    hash: p.p2 ? `#event=${p.p2.id}` : '',
+    buttonEl: e.currentTarget
+  });
+});
+
+if (els.btnModalVisited) {
+  els.btnModalVisited.addEventListener('click', () => {
+    if (state.activeEvent) toggleVisitedById(state.activeEvent.id);
+  });
+}
+
+els.btnWeekendOnly.addEventListener('click', () => {
+  state.weekendOnly = !state.weekendOnly;
+  els.btnWeekendOnly.classList.toggle('active', state.weekendOnly);
+  els.btnWeekendOnly.setAttribute('aria-pressed', String(state.weekendOnly));
+  render();
+});
+
+els.btnSavedFilter.addEventListener('click', () => {
+  state.savedOnly = !state.savedOnly;
+  els.btnSavedFilter.classList.toggle('active', state.savedOnly);
+  render();
+});
+
+function setQuickRange(mode) {
+  state.quickRange = state.quickRange === mode ? 'none' : mode;
+  els.btnQuickTonight.classList.toggle('active', state.quickRange === 'tonight');
+  els.btnQuickTonight.setAttribute('aria-pressed', String(state.quickRange === 'tonight'));
+  els.btnQuickWeekend.classList.toggle('active', state.quickRange === 'this_weekend');
+  els.btnQuickWeekend.setAttribute('aria-pressed', String(state.quickRange === 'this_weekend'));
+  if (state.quickRange !== 'none' && state.view === 'eats') {
+    switchView('calendar');
+    return;
+  }
+  render();
+}
+
+els.btnQuickTonight.addEventListener('click', () => setQuickRange('tonight'));
+els.btnQuickWeekend.addEventListener('click', () => setQuickRange('this_weekend'));
+
+els.btnCalGridMode.addEventListener('click', () => {
+  state.calMode = 'grid';
+  render();
+});
+
+els.btnCalRibbonMode.addEventListener('click', () => {
+  state.calMode = 'ribbon';
+  render();
+});
+
+els.btnMapToggleEats.addEventListener('click', () => {
+  state.mapShowEats = !state.mapShowEats;
+  els.btnMapToggleEats.classList.toggle('active', state.mapShowEats);
+  els.btnMapToggleEats.textContent = state.mapShowEats ? '✓ Showing New Eats on Map' : '+ Show New Eats on Map';
+  render();
+});
+
+els.btnModalShare.addEventListener('click', e => {
+  if (!state.activeEvent) return;
+  const ev = state.activeEvent;
+  shareItem({
+    title: `${ev.title} — HK POP!`,
+    text: `${ev.title} (${formatPrettyDate(ev.date)} · ${ev.venue}): ${ev.our_take || ev.blurb}`,
+    hash: `#event=${ev.id}`,
+    buttonEl: e.currentTarget
+  });
+});
+
+window.addEventListener('hashchange', handleDeepLink);
+
+document.getElementById('btnPrevMonth').addEventListener('click', () => {
+  state.quickRange = 'none';
+  els.btnQuickTonight.classList.remove('active');
+  els.btnQuickWeekend.classList.remove('active');
+  state.month -= 1;
+  if (state.month < 0) { state.month = 11; state.year -= 1; }
+  render();
+});
+
+document.getElementById('btnNextMonth').addEventListener('click', () => {
+  state.quickRange = 'none';
+  els.btnQuickTonight.classList.remove('active');
+  els.btnQuickWeekend.classList.remove('active');
+  state.month += 1;
+  if (state.month > 11) { state.month = 0; state.year += 1; }
+  render();
+});
+
+document.getElementById('btnResetFilters').addEventListener('click', () => {
+  state.category = 'all';
+  state.eatsFilter = 'all';
+  state.district = 'all';
+  state.search = '';
+  state.freeOnly = false;
+  state.gemsOnly = false;
+  state.kidOnly = false;
+  state.petOnly = false;
+  state.weekendOnly = false;
+  state.savedOnly = false;
+  els.searchInput.value = '';
+  els.districtSelect.value = 'all';
+  els.btnFreeOnly.classList.remove('active');
+  els.btnGemsOnly.classList.remove('active');
+  els.btnKidOnly.classList.remove('active');
+  els.btnPetOnly.classList.remove('active');
+  els.btnWeekendOnly.classList.remove('active');
+  els.btnSavedFilter.classList.remove('active');
+  document.querySelectorAll('#categoryStrip .cat-pill').forEach(p => p.classList.toggle('active', p.dataset.cat === 'all'));
+  document.querySelectorAll('#eatsFilterStrip .cat-pill').forEach(p => p.classList.toggle('active', p.dataset.eats === 'all'));
+  render();
+});
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+els.modal.addEventListener('click', e => { if (e.target === els.modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+els.btnModalSave.addEventListener('click', toggleSaveActive);
+els.btnModalIcs.addEventListener('click', () => {
+  if (state.activeEvent) downloadIcs(state.activeEvent);
+});
+
+loadEvents();

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK POP! — Hong Kong Interactive Events Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- COMIC BOOK MASTHEAD -->
+    <header class="masthead">
+      <div class="brand-lockup">
+        <h1 class="brand-title">HK POP!</h1>
+        <div class="brand-tagline">
+          <span data-i18n="tagline">HONG KONG EVENTS CALENDAR</span>
+          <span class="zh">香港玩樂指南</span>
+        </div>
+        <button class="comic-btn btn-lang" id="btnLangToggle" title="Switch English / 繁體中文">繁 / EN</button>
+      </div>
+
+      <div class="masthead-actions" role="tablist" aria-label="Calendar Views">
+        <button class="comic-btn active" data-view="calendar" id="btnViewCal" data-i18n="tab_cal">Calendar</button>
+        <button class="comic-btn" data-view="list" id="btnViewList" data-i18n="tab_list">Strip List</button>
+        <button class="comic-btn" data-view="map" id="btnViewMap" data-i18n="tab_map">HK Map</button>
+        <button class="comic-btn btn-yellow" data-view="eats" id="btnViewEats" data-i18n="tab_eats">★ New Eats</button>
+        <button class="comic-btn btn-red" id="btnSpinNight" data-i18n="btn_spin">⚡ Spin My Night</button>
+        <button class="comic-btn" id="btnSavedFilter" title="Show saved items">
+          <span data-i18n="tab_saved">Saved</span> <span class="saved-count" id="savedCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- FILTER & SEARCH CONTROL DECK -->
+    <section class="control-deck" aria-label="Filters">
+      <div class="control-row">
+        <div class="category-strip" id="categoryStrip">
+          <button class="cat-pill active" data-cat="all" data-i18n="cat_all">All Events</button>
+          <button class="cat-pill" data-cat="concerts"><span class="cat-swatch cat-concerts"></span><span data-i18n="cat_concerts">Concerts</span></button>
+          <button class="cat-pill" data-cat="edm"><span class="cat-swatch cat-edm"></span><span data-i18n="cat_edm">EDM &amp; DJs</span></button>
+          <button class="cat-pill" data-cat="food"><span class="cat-swatch cat-food"></span><span data-i18n="cat_food">Food Fests</span></button>
+          <button class="cat-pill" data-cat="markets"><span class="cat-swatch cat-markets"></span><span data-i18n="cat_markets">Markets</span></button>
+          <button class="cat-pill" data-cat="art"><span class="cat-swatch cat-art"></span><span data-i18n="cat_art">Art &amp; Culture</span></button>
+          <button class="cat-pill" data-cat="nightlife"><span class="cat-swatch cat-nightlife"></span><span data-i18n="cat_nightlife">Nightlife</span></button>
+        </div>
+
+        <div class="category-strip hidden" id="eatsFilterStrip">
+          <button class="cat-pill active" data-eats="all" data-i18n="eat_all">All Spots</button>
+          <button class="cat-pill" data-eats="trending"><span class="cat-swatch cat-edm"></span><span data-i18n="eat_trending">🔥 Blowing Up</span></button>
+          <button class="cat-pill" data-eats="new"><span class="cat-swatch eat-dining"></span><span data-i18n="eat_new">Fresh This Month</span></button>
+          <button class="cat-pill" data-eats="missed"><span class="cat-swatch cat-art"></span><span data-i18n="eat_missed">You Might Have Missed</span></button>
+          <button class="cat-pill" data-eats="dining" data-i18n="eat_dining">Dining</button>
+          <button class="cat-pill" data-eats="cafe" data-i18n="eat_cafe">Cafés &amp; Bakeries</button>
+          <button class="cat-pill" data-eats="bar" data-i18n="eat_bar">Bars</button>
+          <button class="cat-pill" data-eats="budget"><span class="cat-swatch eat-budget"></span><span data-i18n="eat_budget">Budget ($–$$)</span></button>
+        </div>
+
+        <div class="mobile-filter-bar">
+          <input
+            type="search"
+            id="mobileSearchProxy"
+            class="comic-input"
+            placeholder="Search HK gigs, food..."
+            aria-label="Search events"
+          />
+          <button class="comic-btn" id="btnMobileFilters" aria-expanded="false">
+            Filters <span class="saved-count hidden" id="activeFilterBadge">0</span>
+          </button>
+        </div>
+
+        <div class="filter-inputs" id="filterInputs">
+          <input
+            type="search"
+            id="searchInput"
+            class="comic-input"
+            placeholder="Search gigs, food, WestK..."
+            aria-label="Search events"
+          />
+          <select id="districtSelect" class="comic-select" aria-label="Filter by District">
+            <option value="all">All HK Districts</option>
+          </select>
+          <button class="toggle-chip" id="btnFreeOnly" aria-pressed="false" data-i18n="flt_free">★ Free Only</button>
+          <button class="toggle-chip" id="btnGemsOnly" aria-pressed="false" data-i18n="flt_gems">◆ Hidden Gems</button>
+          <button class="toggle-chip" id="btnKidOnly" aria-pressed="false" data-i18n="flt_kid">Kid-Friendly</button>
+          <button class="toggle-chip" id="btnPetOnly" aria-pressed="false" data-i18n="flt_pet">Pet-Friendly</button>
+          <button class="toggle-chip" id="btnIndoorOnly" aria-pressed="false" data-i18n="flt_indoor">☂ Rain-Safe</button>
+          <button class="toggle-chip" id="btnWeekendOnly" aria-pressed="false" data-i18n="flt_weekend">Weekends</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MONTH NAVIGATION + QUICK JUMP + RESULT COUNT -->
+    <div class="nav-strip">
+      <div class="month-controls">
+        <button class="comic-btn" id="btnPrevMonth" aria-label="Previous month">◀ Prev</button>
+        <div class="month-heading" id="monthHeading">DEC 2026</div>
+        <button class="comic-btn" id="btnNextMonth" aria-label="Next month">Next ▶</button>
+        <button class="toggle-chip" id="btnQuickTonight" aria-pressed="false">⚡ Tonight</button>
+        <button class="toggle-chip" id="btnQuickWeekend" aria-pressed="false">★ This Weekend</button>
+      </div>
+      <div class="result-caption" id="resultCaption">Loading events...</div>
+    </div>
+
+    <!-- VIEW 1: CALENDAR GRID (Month Grid + Day Ribbon Switcher) -->
+    <main id="calendarView">
+      <div class="cal-mode-bar">
+        <button class="toggle-chip active" id="btnCalGridMode">▦ Month Grid</button>
+        <button class="toggle-chip" id="btnCalRibbonMode">☰ Day Ribbon</button>
+      </div>
+
+      <div class="calendar-wrap desktop-cal" id="desktopCal">
+        <div class="cal-weekdays">
+          <div class="cal-weekday">SUN</div>
+          <div class="cal-weekday">MON</div>
+          <div class="cal-weekday">TUE</div>
+          <div class="cal-weekday">WED</div>
+          <div class="cal-weekday">THU</div>
+          <div class="cal-weekday">FRI</div>
+          <div class="cal-weekday">SAT</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="mobile-cal" id="mobileCal">
+        <div class="mobile-ribbon" id="mobileRibbon"></div>
+        <div class="mobile-agenda" id="mobileAgenda"></div>
+      </div>
+
+      <!-- COMPACT MONTHLY NEW EATS TEASER (OFF THE DAY GRID) -->
+      <aside class="teaser-strip" id="eatsTeaser">
+        <div class="teaser-head">
+          <div class="teaser-title">FRESH THIS MONTH · NEW RESTAURANTS &amp; BARS TO TRY</div>
+          <button class="comic-btn btn-yellow" id="btnTeaserAll">See All New Eats →</button>
+        </div>
+        <div class="teaser-grid" id="teaserGrid"></div>
+      </aside>
+    </main>
+
+    <!-- VIEW 2: COMIC STRIP LIST -->
+    <section id="listView" class="hidden">
+      <div class="list-grid" id="listGrid"></div>
+    </section>
+
+    <!-- VIEW 3: FREE OPENSTREETMAP / LEAFLET MAP -->
+    <section id="mapView" class="hidden">
+      <div class="map-panel">
+        <div id="hkMap"></div>
+        <div class="map-legend">
+          <div class="map-legend-left">
+            <button class="comic-btn" id="btnMapToggleEats">+ Show New Eats on Map</button>
+            <span>CLICK ANY PIN TO INSPECT</span>
+          </div>
+          <span>OPENSTREETMAP ($0 FREE)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MONTHLY NEW EATS & BARS -->
+    <section id="eatsView" class="hidden">
+      <div class="stamp-card-bar" id="stampCardBar">
+        <div class="stamp-card-left">
+          <span class="stamp-card-title" data-i18n="stamp_title">★ HK FOODIE STAMP CARD</span>
+          <span class="stamp-card-progress" id="stampProgress">0 / 0 TRIED THIS MONTH</span>
+        </div>
+        <button class="toggle-chip" id="btnVisitedOnly" aria-pressed="false" data-i18n="flt_visited">✓ Been There Only</button>
+      </div>
+
+      <div id="eatsTrendingSection" class="eats-trending-wrap">
+        <div class="eats-section-banner halftone-red">
+          <span>🔥 BLOWING UP NOW</span>
+          <small>OLD &amp; NEW SPOTS SUDDENLY GETTING QUEUES IN HK</small>
+        </div>
+        <div class="eats-grid" id="eatsGridTrending"></div>
+      </div>
+
+      <div id="eatsNewSection">
+        <div class="eats-section-banner halftone-yellow">
+          <span>★ FRESH THIS MONTH</span>
+          <small>NEW HONG KONG OPENINGS</small>
+        </div>
+        <div class="eats-grid" id="eatsGridNew"></div>
+      </div>
+
+      <div id="eatsMissedSection" class="eats-missed-wrap">
+        <div class="eats-section-banner halftone-cyan">
+          <span>◆ IN CASE YOU MISSED THEM</span>
+          <small>RECENT CULT SPOTS &amp; NEIGHBORHOOD GEMS WORTH CATCHING UP ON</small>
+        </div>
+        <div class="eats-grid" id="eatsGridMissed"></div>
+      </div>
+    </section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <h3>ZAP! NO EVENTS FOUND</h3>
+      <p>Try clearing a filter, switching months, or turning off "Free Only".</p>
+      <button class="comic-btn btn-yellow" id="btnResetFilters">Reset All Filters</button>
+    </div>
+
+    <footer class="site-footer">
+      <span><strong>HK POP!</strong> · 100% Free Static Stack (HTML + JSON + OpenStreetMap)</span>
+      <span>Tip: Click any event to save it or download an <strong>.ICS</strong> calendar file.</span>
+    </footer>
+  </div>
+
+  <!-- EVENT DETAIL SPEECH-BUBBLE MODAL -->
+  <div class="modal-backdrop" id="eventModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-top" id="modalTop">
+        <div class="modal-cat" id="modalCat">CONCERTS</div>
+        <button class="modal-close" id="modalClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-title-zh" id="modalTitleZh"></div>
+        <div class="insider-bubble hidden" id="modalTake"></div>
+        <div class="speech-bubble" id="modalBlurb"></div>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <div class="detail-label">Date &amp; Time</div>
+            <div class="detail-val" id="modalDateTime"></div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Admission</div>
+            <div class="detail-val" id="modalPrice"></div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">Venue &amp; District</div>
+            <div class="detail-val" id="modalVenue"></div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-label">MTR / Transport</div>
+            <div class="detail-val" id="modalMtr"></div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="comic-btn btn-yellow" id="btnModalSave">★ Save Event</button>
+          <button class="comic-btn" id="btnModalVisited">✓ Been There</button>
+          <button class="comic-btn btn-cyan" id="btnModalIcs">+ Calendar (.ics)</button>
+          <button class="comic-btn" id="btnModalShare">Share ↗</button>
+          <a class="comic-btn btn-red" id="btnModalLink" href="#" target="_blank" rel="noopener noreferrer">Official Info ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-PANEL COMIC STRIP ITINERARY PLANNER ("SPIN MY NIGHT") -->
+  <div class="modal-backdrop" id="spinModal" role="dialog" aria-modal="true" aria-labelledby="spinTitle">
+    <div class="modal-card spin-modal-card">
+      <div class="modal-top halftone-red">
+        <div class="modal-cat" id="spinTitle" style="color:#fff;-webkit-text-stroke:1px #111;text-shadow:2px 2px 0 #111;">⚡ SPIN MY NIGHT — 3-PANEL HK PLAN</div>
+        <button class="modal-close" id="spinClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="spin-vibes" id="spinVibes">
+          <button class="cat-pill active" data-vibe="surprise">Surprise Me</button>
+          <button class="cat-pill" data-vibe="edm">Late-Night EDM</button>
+          <button class="cat-pill" data-vibe="date">Date Night</button>
+          <button class="cat-pill" data-vibe="cheap">Cheap Eats + Art</button>
+          <button class="cat-pill" data-vibe="family">Sunday w/ Dog &amp; Kids</button>
+        </div>
+        <div class="comic-strip-3" id="spinPanels"></div>
+        <div class="modal-actions" style="margin-top:14px;">
+          <button class="comic-btn btn-yellow" id="btnRespin">↻ Re-Spin Plan</button>
+          <button class="comic-btn btn-cyan" id="btnSharePlan">Share Plan to WhatsApp ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./data/events-fallback.js?v=16"></script>
+  <script src="./data/new-spots-fallback.js?v=16"></script>
+  <script src="./app.js?v=16"></script>
+</body>
+</html>

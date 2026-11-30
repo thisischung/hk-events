@@ -383,6 +383,88 @@ def fetch_eventbrite_hk(start_date: str, end_date: str) -> list:
     return events
 
 
+def fetch_hkclubbing_hk(start_date: str, end_date: str) -> list:
+    """
+    Fetch real touring concerts, indie livehouses (MOM Livehouse, Chamame, TIDES),
+    AsiaWorld-Expo / WestK shows, and festivals from HKClubbing.com.
+    """
+    feeds = [
+        ("concerts",  "https://www.hkclubbing.com/events/categoryevents/4-concerts-live-music.html"),
+        ("concerts",  "https://www.hkclubbing.com/events/categoryevents/27-festival.html"),
+        ("nightlife", "https://www.hkclubbing.com/events/categoryevents/1-general.html"),
+    ]
+    month_map = {
+        "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+        "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12
+    }
+    events = []
+    seen = set()
+
+    for default_cat, url in feeds:
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
+                body = r.read().decode("utf-8", errors="ignore")
+            rows = body.split('<div class="eventRow">')[1:]
+            for row in rows:
+                m_title = re.search(r'<h4>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', row, re.S)
+                m_date = re.search(r'<span class="m">([^<]+)</span>\s*<span class="d">(\d+).*?</span>\s*<span class="y">(\d{4})</span>', row, re.S)
+                if not m_title or not m_date:
+                    continue
+                href = m_title.group(1).strip()
+                title = clean_text(m_title.group(2))
+                mon = month_map.get(m_date.group(1).strip().lower())
+                if not mon or not title:
+                    continue
+                date_iso = f"{int(m_date.group(3)):04d}-{mon:02d}-{int(m_date.group(2)):02d}"
+                if not (start_date <= date_iso <= end_date):
+                    continue
+                if (date_iso, title.lower()) in seen:
+                    continue
+                seen.add((date_iso, title.lower()))
+
+                lis = re.findall(r'<span class="estitle">([^<]+)</span>.*?<span class="esdesc">(.*?)</span>', row, re.S)
+                kv = {k.strip(): clean_text(v) for k, v in lis}
+                venue = kv.get("Venue") or "Hong Kong Venue"
+                district_raw = kv.get("District") or ""
+                district = infer_district(f"{venue} {district_raw} {title}")
+                lat, lng, mtr = DISTRICT_GEO[district]
+
+                t_low = f"{title} {venue}".lower()
+                if any(w in t_low for w in ("dj", "edm", "techno", "house", "rave", "club", "afterparty")):
+                    cat = "edm"
+                else:
+                    cat = default_cat
+
+                is_indie = any(v in venue.lower() for v in ("mom livehouse", "chamame", "tides", "fringe", "aftermath", "wanch"))
+                slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:36]
+                full_url = f"https://www.hkclubbing.com{href}" if href.startswith("/") else href
+
+                events.append({
+                    "id": f"hkc-{date_iso}-{slug}",
+                    "title": title,
+                    "title_zh": f"{venue} · 現場演出",
+                    "category": cat,
+                    "date": date_iso,
+                    "end_date": date_iso,
+                    "time": "20:00",
+                    "venue": venue,
+                    "district": district,
+                    "mtr": "Airport Express → AsiaWorld-Expo" if "asiaworld" in venue.lower() else mtr,
+                    "price": "Tickets",
+                    "is_free": False,
+                    "gem": is_indie,
+                    "source": "HKClubbing",
+                    "lat": lat,
+                    "lng": lng,
+                    "blurb": f"Live show at {venue} ({district}). Listed via HKClubbing.",
+                    "url": full_url
+                })
+        except Exception as e:
+            print(f"[WARN] HKClubbing {url} failed: {e}")
+    return events
+
+
 def fetch_rss_new_eats(month_key: str) -> list:
     """
     Parse real individual Hong Kong restaurants from Sassy HK's live
@@ -508,6 +590,7 @@ def main():
 
     print(f"Fetching live HK data for {start_date} .. {end_date} ...")
     ra_events = fetch_ra_hk(start_date, end_date)
+    hkc_events = fetch_hkclubbing_hk(start_date, end_date)
     eb_events = fetch_eventbrite_hk(start_date, end_date)
     lcsd_events = fetch_lcsd_hk(start_date, end_date, max_items=18)
     rss_spots = fetch_rss_new_eats(next_month)
@@ -543,7 +626,7 @@ def main():
     # Merge curated (priority) + live scraped events, deduping by normalized title + date
     merged_events = []
     seen_ev = set()
-    for ev in curated.get("events", []) + ra_events + eb_events + lcsd_events:
+    for ev in curated.get("events", []) + hkc_events + ra_events + eb_events + lcsd_events:
         key = (ev["date"], re.sub(r"[^a-z0-9]", "", ev["title"].lower())[:28])
         if key in seen_ev:
             continue
@@ -579,7 +662,7 @@ def main():
 
     edm_total = sum(1 for e in merged_events if e["category"] == "edm")
     gem_total = sum(1 for e in merged_events if e.get("gem"))
-    print(f"DONE! Events: {len(merged_events)} total (Curated={len(curated.get('events', []))}, RA_HK={len(ra_events)}, Eventbrite={len(eb_events)}, LCSD={len(lcsd_events)})")
+    print(f"DONE! Events: {len(merged_events)} total (Curated={len(curated.get('events', []))}, HKClubbing={len(hkc_events)}, RA_HK={len(ra_events)}, Eventbrite={len(eb_events)}, LCSD={len(lcsd_events)})")
     print(f"      -> EDM & DJs: {edm_total} | Hidden Gems: {gem_total}")
     print(f"DONE! New Eats: {len(merged_spots)} total (Curated={len(curated.get('spots', []))}, Live_Sassy={len(rss_spots)})")
 

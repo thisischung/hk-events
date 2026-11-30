@@ -175,6 +175,10 @@ window.HK_EXT = {
 
     const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const title = (en, zh) => (lang === 'zh' && zh) ? zh : en;
+    const briefObj = window.HK_BRIEFING || null;
+    const briefHtml = briefObj && briefObj.briefing
+      ? `<div class="insider-bubble" style="margin-bottom:14px;"><span class="insider-label">EDITOR'S WEEKEND BRIEFING</span>${esc(briefObj.briefing)}</div>`
+      : '';
 
     spread.innerHTML = `
       <div class="zine-page-head halftone-yellow">
@@ -184,6 +188,7 @@ window.HK_EXT = {
         </div>
         <div class="zine-stamp-box">ISSUE #12<br>DEC 2026</div>
       </div>
+      ${briefHtml}
 
       <div class="zine-panels">
         <!-- PANEL A: BIG GIGS & UNDERGROUND DJS -->

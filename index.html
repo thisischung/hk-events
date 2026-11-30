@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="stylesheet" href="./styles.css?v=26" />
 </head>
 <body>
   <div class="page-shell">
@@ -67,6 +67,7 @@
           </div>
         </div>
         <div class="brand-utils">
+          <button class="comic-btn btn-lang btn-cyan" id="btnOpenAsk" title="Ask HK POP! Concierge">💬 Ask</button>
           <button class="comic-btn btn-lang" id="btnLangToggle" title="Switch English / 繁體中文">繁體</button>
           <button class="comic-btn btn-lang" id="btnThemeToggle" title="Switch Classic Newsprint / Kowloon Neon">🌙 Neon</button>
           <button class="comic-btn btn-lang" id="btnSavedFilter" title="Show saved items">
@@ -393,6 +394,12 @@
       </div>
       <div class="modal-body">
         <form id="submitGemForm" class="gem-form">
+          <label>Quick Paste IG Flyer Caption (optional)
+            <div style="display:flex;gap:6px;">
+              <input id="igCaptionPaste" class="comic-input" style="flex:1;min-width:0;" placeholder="Paste an Instagram caption to auto-fill…" />
+              <button type="button" class="comic-btn btn-yellow" id="btnParseIg" style="padding:5px 10px;font-size:11px;">Auto-Fill</button>
+            </div>
+          </label>
           <label>Type
             <select name="gemKind" class="comic-select">
               <option value="Event / Gig / DJ">Event / Gig / DJ</option>
@@ -478,6 +485,29 @@
     </div>
   </div>
 
+  <!-- 💬 ASK HK POP! CONCIERGE MODAL -->
+  <div class="modal-backdrop" id="askModal" role="dialog" aria-modal="true" aria-label="Ask HK POP! Concierge">
+    <div class="modal-card">
+      <div class="modal-top halftone-cyan">
+        <div class="modal-cat" style="color:#fff;-webkit-text-stroke:1px #111;text-shadow:2px 2px 0 #111;">💬 ASK HK POP! CONCIERGE</div>
+        <button class="modal-close" id="askClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <form id="askForm" style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="askInput" class="comic-input" style="flex:1;min-width:0;" placeholder="e.g. rainy date night in Central with wine & DJs..." required />
+          <button type="submit" class="comic-btn btn-red">Ask →</button>
+        </form>
+        <div class="spin-vibes" id="askPrompts">
+          <button type="button" class="cat-pill" data-ask-q="late night techno DJ + 3am dim sum">Techno + 3am Dim Sum</button>
+          <button type="button" class="cat-pill" data-ask-q="rainy date night in Central with wine">Rainy Date in Central</button>
+          <button type="button" class="cat-pill" data-ask-q="free dog friendly weekend market + coffee">Free Dog-Friendly Weekend</button>
+          <button type="button" class="cat-pill" data-ask-q="cheap eats under 100 in Sham Shui Po">Cheap Eats in SSP</button>
+        </div>
+        <div id="askResults"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- POP-ART TOAST FEEDBACK -->
   <div class="hk-toast" id="hkToast" role="status" aria-live="polite"></div>
 
@@ -491,10 +521,11 @@
   </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=25"></script>
-  <script src="./data/new-spots-fallback.js?v=25"></script>
-  <script src="./zine.js?v=25"></script>
-  <script src="./showdown.js?v=25"></script>
-  <script src="./app.js?v=25"></script>
+  <script src="./data/events-fallback.js?v=26"></script>
+  <script src="./data/new-spots-fallback.js?v=26"></script>
+  <script src="./data/briefing-fallback.js?v=26"></script>
+  <script src="./zine.js?v=26"></script>
+  <script src="./showdown.js?v=26"></script>
+  <script src="./app.js?v=26"></script>
 </body>
 </html>

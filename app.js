@@ -1867,9 +1867,63 @@ document.getElementById('pollModal')?.addEventListener('click', e => {
   if (e.target.id === 'pollModal') e.currentTarget.classList.remove('open');
 });
 
-// Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months)
+// Wire 💬 Ask HK POP! Concierge + IG Caption Auto-Fill
+document.getElementById('btnOpenAsk')?.addEventListener('click', () => {
+  document.getElementById('askModal')?.classList.add('open');
+  setTimeout(() => document.getElementById('askInput')?.focus(), 80);
+});
+document.getElementById('askClose')?.addEventListener('click', () => {
+  document.getElementById('askModal')?.classList.remove('open');
+});
+document.getElementById('askModal')?.addEventListener('click', e => {
+  if (e.target.id === 'askModal') e.currentTarget.classList.remove('open');
+});
+document.getElementById('askForm')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const q = document.getElementById('askInput')?.value || '';
+  window.HK_SHOWDOWN?.runAskConcierge(q, state.events, state.spots, openModal, jumpToSpot);
+});
+document.querySelectorAll('#askPrompts [data-ask-q]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById('askInput');
+    if (inp) inp.value = btn.dataset.askQ;
+    window.HK_SHOWDOWN?.runAskConcierge(btn.dataset.askQ, state.events, state.spots, openModal, jumpToSpot);
+  });
+});
+
+document.getElementById('btnParseIg')?.addEventListener('click', () => {
+  const txt = (document.getElementById('igCaptionPaste')?.value || '').trim();
+  const form = document.getElementById('submitGemForm');
+  if (!txt || !form) return;
+  const firstLine = txt.split(/[\n.!|]/)[0].trim().slice(0, 70);
+  if (firstLine) form.gemName.value = firstLine;
+  const tl = txt.toLowerCase();
+  const distMap = [
+    ['Wan Chai', ['wan chai', 'wanchai', 'starstreet']],
+    ['Causeway Bay', ['causeway bay', 'cwb', 'tai hang', 'tin hau']],
+    ['West Kowloon', ['west kowloon', 'westk', 'm+']],
+    ['TST & Yau Ma Tei', ['tst', 'tsim sha tsui', 'jordan', 'mong kok']],
+    ['Sham Shui Po', ['sham shui po', 'tai nan']],
+    ['Central', ['central', 'sheung wan', 'soho', 'lkf', 'peel']]
+  ];
+  for (const [d, kws] of distMap) {
+    if (kws.some(k => tl.includes(k))) { form.gemDistrict.value = d; break; }
+  }
+  const dateM = txt.match(/\b(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}|\d{1,2}\/\d{1,2})\b/i);
+  const priceM = txt.match(/\b(free|hk\$\s?\d+|\$\d+)\b/i);
+  form.gemMeta.value = [dateM?.[0], priceM?.[0]].filter(Boolean).join(' · ') || 'See IG flyer';
+  form.gemTake.value = txt.slice(0, 180);
+  showToast('✓ Auto-filled from IG caption!');
+});
+
+// Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months, Esc = close all modals)
 document.addEventListener('keydown', e => {
   const tag = (document.activeElement?.tagName || '').toLowerCase();
+  if (e.key === 'Escape') {
+    ['eventModal', 'spinModal', 'crawlModal', 'zineModal', 'submitGemModal', 'fightModal', 'deckModal', 'wheelModal', 'pollModal', 'askModal']
+      .forEach(id => document.getElementById(id)?.classList.remove('open'));
+    return;
+  }
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
   if (e.key === '/') {
     e.preventDefault();
@@ -1883,8 +1937,6 @@ document.addEventListener('keydown', e => {
     document.getElementById('btnPrevMonth')?.click();
   } else if (e.key === 'ArrowRight') {
     document.getElementById('btnNextMonth')?.click();
-  } else if (e.key === 'Escape') {
-    els.spinModal?.classList.remove('open');
   }
 });
 

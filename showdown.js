@@ -430,5 +430,142 @@ window.HK_SHOWDOWN = {
 
     renderBallot();
     modal.classList.add('open');
+  },
+
+  /* ---- 6. 💬 Live "Ask HK POP!" Concierge ($0 Smart HK Intent + Optional Worker LLM) ---- */
+  async runAskConcierge(query, events, spots, openEventFn, jumpSpotFn) {
+    const out = document.getElementById('askResults');
+    if (!out) return;
+    const q = (query || '').trim();
+    if (!q) return;
+
+    const ql = q.toLowerCase();
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // Parse Hong Kong intents
+    const wantFree = /\b(free|\$0|cheap|budget|under 100|under \$100)\b/.test(ql);
+    const wantRain = /\b(rain|rainy|indoor|typhoon|t3|t8)\b/.test(ql);
+    const wantDog = /\b(dog|pet|puppy|pup)\b/.test(ql);
+    const wantKid = /\b(kid|kids|family|child|children|stroller)\b/.test(ql);
+    const wantEdm = /\b(edm|dj|techno|house|rave|club|afterparty|party|dance)\b/.test(ql);
+    const wantDate = /\b(date|romantic|wine|cocktail|bar|drinks|whisky)\b/.test(ql);
+    const wantLate = /\b(late|midnight|supper|3am|night|宵夜)\b/.test(ql);
+    const wantConcert = /\b(concert|live|band|jazz|music|fkj|khalid|simple plan)\b/.test(ql);
+
+    const distKeywords = {
+      'Central': ['central', 'soho', 'sheung wan', 'lkf', 'peel', 'wyndham', 'kennedy town'],
+      'Wan Chai': ['wan chai', 'wanchai', 'starstreet', 'happy valley'],
+      'Causeway Bay': ['causeway bay', 'cwb', 'tai hang', 'tin hau', 'north point'],
+      'West Kowloon': ['west kowloon', 'westk', 'm+', 'freespace'],
+      'TST & Yau Ma Tei': ['tst', 'tsim sha tsui', 'jordan', 'mong kok', 'yau ma tei', 'hung hom', 'kowloon'],
+      'Sham Shui Po': ['sham shui po', 'ssp', 'tai nan'],
+      'Lantau & Islands': ['lantau', 'asiaworld', 'awe', 'cheung chau']
+    };
+    let targetDist = null;
+    for (const [dist, kws] of Object.entries(distKeywords)) {
+      if (kws.some(k => ql.includes(k))) { targetDist = dist; break; }
+    }
+
+    const scoreEvent = ev => {
+      let s = 0;
+      const hay = `${ev.title} ${ev.venue} ${ev.district} ${ev.blurb} ${ev.our_take || ''} ${ev.category}`.toLowerCase();
+      if (targetDist && ev.district === targetDist) s += 5;
+      if (wantFree && ev.is_free) s += 4;
+      if (wantRain && ev.indoor) s += 4;
+      if (wantDog && ev.pet_friendly) s += 5;
+      if (wantKid && ev.kid_friendly) s += 5;
+      if (wantEdm && ev.category === 'edm') s += 6;
+      if (wantConcert && ev.category === 'concerts') s += 5;
+      if (ev.our_take) s += 2;
+      if (ev.gem) s += 1;
+      ql.split(/\s+/).filter(w => w.length > 2).forEach(w => { if (hay.includes(w)) s += 2; });
+      return s;
+    };
+
+    const scoreSpot = sp => {
+      let s = 0;
+      const hay = `${sp.name} ${sp.cuisine} ${sp.district} ${sp.must_try} ${sp.our_take || ''}`.toLowerCase();
+      if (targetDist && sp.district === targetDist) s += 5;
+      if (wantFree && (sp.under_100 || sp.price_tier === '$')) s += 4;
+      if (wantRain && sp.indoor) s += 3;
+      if (wantDog && sp.pet_friendly) s += 5;
+      if (wantKid && sp.kid_friendly) s += 5;
+      if (wantDate && (sp.date_spot || sp.type === 'bar')) s += 5;
+      if (wantLate && sp.late_night) s += 5;
+      if (sp.our_take) s += 2;
+      ql.split(/\s+/).filter(w => w.length > 2).forEach(w => { if (hay.includes(w)) s += 2; });
+      return s;
+    };
+
+    const topEvents = [...events].map(e => ({ e, s: scoreEvent(e) })).sort((a, b) => b.s - a.s).slice(0, 2).map(x => x.e);
+    const topSpots = [...spots].map(sp => ({ sp, s: scoreSpot(sp) })).sort((a, b) => b.s - a.s).slice(0, 2).map(x => x.sp);
+
+    let aiSummary = '';
+    if (window.HK_ASK_API_URL) {
+      out.innerHTML = `<div class="result-caption">THINKING LIKE A HONG KONG INSIDER…</div>`;
+      try {
+        const res = await fetch(window.HK_ASK_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, context: { events: topEvents, spots: topSpots } })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          aiSummary = data.reply || '';
+        }
+      } catch (_) {}
+    }
+
+    if (!aiSummary) {
+      const vibeBits = [
+        targetDist ? `in ${targetDist}` : 'across Hong Kong',
+        wantRain ? 'staying indoor & rain-safe' : '',
+        wantFree ? 'keeping it budget-friendly' : '',
+        wantDog ? 'with dog-friendly access' : '',
+        wantEdm ? 'leaning into proper sound systems' : '',
+        wantDate ? 'with a dialed-in cocktail/wine vibe' : ''
+      ].filter(Boolean).join(', ');
+      aiSummary = `Here is the sharpest match ${vibeBits}: start at ${topSpots[0]?.name || 'a local counter'} (${topSpots[0]?.district || 'Central'}), then pair it with ${topEvents[0]?.title || 'a live gig'} at ${topEvents[0]?.venue || 'town'}.`;
+    }
+
+    out.innerHTML = `
+      <div class="insider-bubble"><span class="insider-label">HK POP! CONCIERGE</span>${esc(aiSummary)}</div>
+      <div class="day-list-stack">
+        ${topSpots.map(sp => `
+          <button class="day-list-item" data-ask-spot="${esc(sp.id)}">
+            <div>
+              <div style="font-weight:700;font-size:14px;">🍽 ${esc(sp.name)}</div>
+              <div style="font-size:11.5px;color:#555;">${esc(sp.district)} · ${esc(sp.cuisine)} · ${esc(sp.price_tier)}</div>
+            </div>
+            <span class="day-list-pill">EAT →</span>
+          </button>
+        `).join('')}
+        ${topEvents.map(ev => `
+          <button class="day-list-item" data-ask-ev="${esc(ev.id)}">
+            <div>
+              <div style="font-weight:700;font-size:14px;">⚡ ${esc(ev.title)}</div>
+              <div style="font-size:11.5px;color:#555;">${esc(ev.date)} · ${esc(ev.venue)} (${esc(ev.district)})</div>
+            </div>
+            <span class="day-list-pill">${esc(ev.is_free ? 'FREE' : ev.price)}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    out.querySelectorAll('[data-ask-spot]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById('askModal')?.classList.remove('open');
+        jumpSpotFn(b.dataset.askSpot);
+      });
+    });
+    out.querySelectorAll('[data-ask-ev]').forEach(b => {
+      b.addEventListener('click', () => {
+        const ev = events.find(x => x.id === b.dataset.askEv);
+        if (ev) {
+          document.getElementById('askModal')?.classList.remove('open');
+          openEventFn(ev);
+        }
+      });
+    });
   }
 };

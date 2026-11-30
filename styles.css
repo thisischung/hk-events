@@ -1333,6 +1333,264 @@ html, body {
 }
 
 /* =====================================================================
+   MTR LINE EXPLORER, SUNDAY ZINE, SUBMIT GEM & POP-ART BURSTS
+   ===================================================================== */
+.mtr-line-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--ink);
+}
+.mtr-chip {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.mtr-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.mtr-chip.active {
+  background: var(--ink);
+  color: var(--yellow);
+}
+.mtr-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.mtr-cnt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.8;
+}
+.btn-zine-pill {
+  background: var(--white);
+}
+.dist-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--cyan);
+  color: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 1px 6px;
+}
+
+/* Sunday Comic Edition Zine */
+.zine-modal-card {
+  max-width: 880px;
+}
+.zine-page-head {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.zine-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.zine-mast {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 0.95;
+  color: var(--red);
+  -webkit-text-stroke: 1.5px var(--ink);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+.zine-stamp-box {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--white);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.zine-panels {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 12px;
+}
+.zine-panel {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--white);
+  overflow: hidden;
+}
+.zine-panel-full {
+  grid-column: 1 / -1;
+}
+.zine-panel-bar {
+  padding: 6px 12px;
+  border-bottom: 2.5px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+}
+.zine-panel-bar.halftone-red,
+.zine-panel-bar.halftone-cyan {
+  color: var(--white);
+  text-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.zine-panel-list {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zine-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed #ccc;
+  cursor: pointer;
+}
+.zine-row:last-child { border-bottom: none; padding-bottom: 0; }
+.zine-row:hover strong { color: var(--red); }
+.zine-date-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--yellow);
+  padding: 2px 6px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.zine-date-chip.free {
+  background: var(--yellow);
+  color: var(--red);
+  border: 1.5px solid var(--ink);
+}
+.zine-sub {
+  font-size: 11.5px;
+  color: #444;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.zine-eats-strip {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.zine-eat-mini {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 9px 11px;
+  cursor: pointer;
+}
+.zine-eat-mini:hover { background: var(--white); }
+.zine-eat-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #555;
+  margin-bottom: 3px;
+}
+.zine-eat-mini p {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #222;
+}
+
+/* Submit Gem Form & Footer Button */
+.footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.footer-gem-btn {
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.footer-gem-btn:hover { background: var(--red); color: var(--white); }
+.gem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gem-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Roy Lichtenstein Onomatopoeia Micro-Burst */
+.pop-burst-fx {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 34px;
+  letter-spacing: 0.06em;
+  color: var(--yellow);
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 4px 4px 0 var(--red);
+  transform: translate(-50%, -50%) scale(0.4) rotate(-8deg);
+  animation: burstPop 0.72s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+}
+@keyframes burstPop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-10deg); }
+  25%  { opacity: 1; transform: translate(-50%, -80%) scale(1.18) rotate(-5deg); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(0.95) rotate(4deg); }
+}
+
+@media (max-width: 640px) {
+  .mtr-line-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mtr-line-bar::-webkit-scrollbar { display: none; }
+  .zine-panels, .zine-eats-strip { grid-template-columns: 1fr; }
+  #btnOpenZine { grid-column: 1 / -1; justify-content: center; font-size: 11.5px; padding: 6px 8px; }
+}
+
+/* =====================================================================
    FOOTER
    ===================================================================== */
 .site-footer {

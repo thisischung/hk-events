@@ -513,6 +513,10 @@ function renderFlags(item) {
   if (item.indoor) flags.push(`<span class="mini-flag indoor">${state.lang === 'zh' ? '☂ 室內' : '☂ Rain-Safe'}</span>`);
   if (item.cash_only) flags.push(`<span class="mini-flag cash">${state.lang === 'zh' ? '只收現金' : 'Cash Only'}</span>`);
   if (item.booking) flags.push(`<span class="mini-flag book">${escapeHtml(item.booking)}</span>`);
+  if (window.HK_EXT?.userCoords && typeof item.lat === 'number') {
+    const km = window.HK_EXT.distanceKm(window.HK_EXT.userCoords.lat, window.HK_EXT.userCoords.lng, item.lat, item.lng);
+    if (km !== null) flags.push(`<span class="dist-tag">📍 ${window.HK_EXT.formatDist(km)}</span>`);
+  }
   return flags.length ? `<div class="tag-row">${flags.join('')}</div>` : '';
 }
 
@@ -572,6 +576,7 @@ function getFilteredEvents(limitToMonth = true) {
     if (state.kidOnly && !ev.kid_friendly) return false;
     if (state.petOnly && !ev.pet_friendly) return false;
     if (state.indoorOnly && !ev.indoor) return false;
+    if (window.HK_EXT && !window.HK_EXT.matchesMtr(ev.district)) return false;
     if (state.savedOnly && !state.savedIds.has(ev.id)) return false;
     if (state.weekendOnly) {
       const dow = new Date(y, m - 1, d).getDay();
@@ -582,7 +587,15 @@ function getFilteredEvents(limitToMonth = true) {
       if (!hay.includes(q)) return false;
     }
     return true;
-  }).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  }).sort((a, b) => {
+    if (window.HK_EXT?.userCoords) {
+      const { lat, lng } = window.HK_EXT.userCoords;
+      const da = window.HK_EXT.distanceKm(lat, lng, a.lat, a.lng) ?? 999;
+      const db = window.HK_EXT.distanceKm(lat, lng, b.lat, b.lng) ?? 999;
+      return da - db;
+    }
+    return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
+  });
 }
 
 function getFilteredSpots() {
@@ -595,6 +608,7 @@ function getFilteredSpots() {
     if (state.kidOnly && !sp.kid_friendly) return false;
     if (state.petOnly && !sp.pet_friendly) return false;
     if (state.indoorOnly && !sp.indoor) return false;
+    if (window.HK_EXT && !window.HK_EXT.matchesMtr(sp.district)) return false;
     if (state.visitedOnly && !state.visitedIds.has(sp.id)) return false;
     if (state.savedOnly && !state.savedIds.has(sp.id)) return false;
     if (state.eatsFilter === 'budget') {
@@ -610,6 +624,14 @@ function getFilteredSpots() {
       if (!hay.includes(q)) return false;
     }
     return true;
+  }).sort((a, b) => {
+    if (window.HK_EXT?.userCoords) {
+      const { lat, lng } = window.HK_EXT.userCoords;
+      const da = window.HK_EXT.distanceKm(lat, lng, a.lat, a.lng) ?? 999;
+      const db = window.HK_EXT.distanceKm(lat, lng, b.lat, b.lng) ?? 999;
+      return da - db;
+    }
+    return 0;
   });
 }
 
@@ -630,6 +652,9 @@ function updateMobileFilterBadge() {
 /* ---------- Master Render ---------- */
 function render() {
   updateMobileFilterBadge();
+  if (window.HK_EXT) {
+    window.HK_EXT.renderMtrBar(state.events, state.spots, state.lang, render);
+  }
   els.monthHeading.textContent = `${MONTH_NAMES[state.month]} ${state.year}`;
   const isEats = state.view === 'eats';
 
@@ -1040,10 +1065,12 @@ function toggleSaveById(id) {
 }
 
 function toggleVisitedById(id) {
-  if (state.visitedIds.has(id)) {
-    state.visitedIds.delete(id);
-  } else {
+  const adding = !state.visitedIds.has(id);
+  if (adding) {
     state.visitedIds.add(id);
+    window.HK_EXT?.popBurst('YUM!');
+  } else {
+    state.visitedIds.delete(id);
   }
   localStorage.setItem('hkpop_visited', JSON.stringify([...state.visitedIds]));
   syncModalSaveButton();
@@ -1565,6 +1592,35 @@ document.getElementById('btnModalPoster')?.addEventListener('click', () => {
 
 document.getElementById('btnSpinPoster')?.addEventListener('click', () => {
   if (state.currentPlan) generateSpinPoster(state.currentPlan);
+});
+
+// Wire MTR / Near Me / Sunday Zine / Submit Gem
+document.getElementById('btnNearMe')?.addEventListener('click', e => {
+  window.HK_EXT?.requestNearMe(e.currentTarget, render);
+});
+document.getElementById('btnOpenZine')?.addEventListener('click', () => {
+  window.HK_EXT?.openZine(getFilteredEvents(true), getFilteredSpots(), state.lang, openModal, jumpToSpot);
+});
+document.getElementById('zineClose')?.addEventListener('click', () => {
+  document.getElementById('zineModal')?.classList.remove('open');
+});
+document.getElementById('zineModal')?.addEventListener('click', e => {
+  if (e.target.id === 'zineModal') e.currentTarget.classList.remove('open');
+});
+document.getElementById('btnPrintZine')?.addEventListener('click', () => window.print());
+
+document.getElementById('btnOpenSubmitGem')?.addEventListener('click', () => {
+  document.getElementById('submitGemModal')?.classList.add('open');
+});
+document.getElementById('submitGemClose')?.addEventListener('click', () => {
+  document.getElementById('submitGemModal')?.classList.remove('open');
+});
+document.getElementById('submitGemModal')?.addEventListener('click', e => {
+  if (e.target.id === 'submitGemModal') e.currentTarget.classList.remove('open');
+});
+document.getElementById('submitGemForm')?.addEventListener('submit', e => {
+  e.preventDefault();
+  window.HK_EXT?.submitGemForm(e.currentTarget);
 });
 
 // Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months)

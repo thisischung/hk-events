@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=18" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
   <div class="page-shell">
@@ -111,8 +111,12 @@
           <button class="toggle-chip" id="btnKidOnly" aria-pressed="false" data-i18n="flt_kid">Kid-Friendly</button>
           <button class="toggle-chip" id="btnPetOnly" aria-pressed="false" data-i18n="flt_pet">Pet-Friendly</button>
           <button class="toggle-chip" id="btnIndoorOnly" aria-pressed="false" data-i18n="flt_indoor">☂ Rain-Safe</button>
+          <button class="toggle-chip" id="btnNearMe" aria-pressed="false">📍 Near Me</button>
           <button class="toggle-chip" id="btnWeekendOnly" aria-pressed="false" data-i18n="flt_weekend">Weekends</button>
         </div>
+
+        <!-- HONG KONG MTR LINE EXPLORER STRIP -->
+        <div class="mtr-line-bar" id="mtrLineBar" aria-label="Filter by Hong Kong MTR Line"></div>
       </div>
     </section>
 
@@ -124,6 +128,7 @@
         <button class="comic-btn" id="btnNextMonth" aria-label="Next month">Next ▶</button>
         <button class="toggle-chip" id="btnQuickTonight" aria-pressed="false">⚡ Tonight</button>
         <button class="toggle-chip" id="btnQuickWeekend" aria-pressed="false">★ This Weekend</button>
+        <button class="toggle-chip btn-zine-pill" id="btnOpenZine">📰 Sunday Zine</button>
       </div>
       <div class="nav-right-group">
         <button class="weather-pill hidden" id="hkWeatherPill" title="Live Hong Kong Observatory weather — click for Rain-Safe indoor picks"></button>
@@ -228,7 +233,10 @@
 
     <footer class="site-footer">
       <span><strong>HK POP!</strong> · <span id="footerSync">Live Hong Kong Calendar &amp; New Eats</span></span>
-      <span>Shortcuts: <strong>/</strong> Search · <strong>S</strong> Spin My Night · <strong>←/→</strong> Months</span>
+      <span class="footer-right">
+        <button class="footer-gem-btn" id="btnOpenSubmitGem">+ Submit a Hidden Gem</button>
+        <span>· <strong>/</strong> Search · <strong>S</strong> Spin</span>
+      </span>
     </footer>
   </div>
 
@@ -301,9 +309,61 @@
     </div>
   </div>
 
+  <!-- SUNDAY COMIC EDITION ZINE MODAL -->
+  <div class="modal-backdrop" id="zineModal" role="dialog" aria-modal="true" aria-label="Sunday Comic Edition">
+    <div class="modal-card zine-modal-card">
+      <div class="modal-top halftone-yellow">
+        <div class="modal-cat">📰 HK POP! SUNDAY COMIC EDITION</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="comic-btn btn-cyan" id="btnPrintZine" style="padding:5px 10px;font-size:12px;">🖨 Print / PDF</button>
+          <button class="modal-close" id="zineClose" aria-label="Close">X</button>
+        </div>
+      </div>
+      <div class="modal-body" id="zineSpread"></div>
+    </div>
+  </div>
+
+  <!-- + SUBMIT A HIDDEN GEM MODAL ($0 VIA GITHUB ISSUES) -->
+  <div class="modal-backdrop" id="submitGemModal" role="dialog" aria-modal="true" aria-label="Submit a Hidden Gem">
+    <div class="modal-card">
+      <div class="modal-top halftone-cyan">
+        <div class="modal-cat" style="color:#fff;-webkit-text-stroke:1px #111;text-shadow:2px 2px 0 #111;">+ SUBMIT A HONG KONG GEM</div>
+        <button class="modal-close" id="submitGemClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <form id="submitGemForm" class="gem-form">
+          <label>Type
+            <select name="gemKind" class="comic-select">
+              <option value="Event / Gig / DJ">Event / Gig / DJ</option>
+              <option value="New Restaurant / Bar / Café">New Restaurant / Bar / Café</option>
+            </select>
+          </label>
+          <label>Name
+            <input name="gemName" class="comic-input" required placeholder="e.g. Secret Tai Hang vinyl listening bar" />
+          </label>
+          <label>District
+            <select name="gemDistrict" class="comic-select">
+              <option>Central</option><option>Wan Chai</option><option>Causeway Bay</option>
+              <option>West Kowloon</option><option>TST &amp; Yau Ma Tei</option><option>Sham Shui Po</option>
+              <option>Kowloon East</option><option>Southern</option><option>Sai Kung &amp; NT</option><option>Lantau &amp; Islands</option>
+            </select>
+          </label>
+          <label>Date, Venue or Price
+            <input name="gemMeta" class="comic-input" placeholder="e.g. Sat Dec 12 · Free · Cash Only" />
+          </label>
+          <label>Your Insider Take
+            <textarea name="gemTake" class="comic-input" rows="3" placeholder="Why should HK know about this? What to order / when to go?"></textarea>
+          </label>
+          <button type="submit" class="comic-btn btn-red" style="justify-content:center;">Submit Hidden Gem ↗</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=17"></script>
-  <script src="./data/new-spots-fallback.js?v=17"></script>
-  <script src="./app.js?v=17"></script>
+  <script src="./data/events-fallback.js?v=19"></script>
+  <script src="./data/new-spots-fallback.js?v=19"></script>
+  <script src="./zine.js?v=19"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>

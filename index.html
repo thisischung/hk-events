@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=27" />
+  <link rel="stylesheet" href="./styles.css?v=28" />
 </head>
 <body>
   <div class="page-shell">
@@ -84,6 +84,19 @@
         <button class="comic-btn btn-red" id="btnSpinNight" data-i18n="btn_spin">⚡ Spin My Night</button>
       </div>
     </header>
+
+    <!-- 🍡 HERO FEATURE: TOP 3 HK SNACKS OF THE DAY (GROCERY · STREET STALL · SNACK SHOP) -->
+    <section class="snacks-box snacks-hero-section" id="snacksBox" aria-label="Top 3 Hong Kong Snacks of the Day">
+      <div class="snacks-head">
+        <div>
+          <div class="snacks-kicker">DAILY DROP · HONG KONG SNACK RADAR</div>
+          <div class="snacks-title" id="snacksTitle">🍡 TOP 3 HK SNACKS TODAY</div>
+          <div class="snacks-sub">1 GROCERY · 1 STREET STALL · 1 SNACK SHOP — ROTATES DAILY AT MIDNIGHT HKT</div>
+        </div>
+        <button class="comic-btn btn-yellow" id="btnShuffleSnacks" style="padding:6px 12px;font-size:12px;">↻ Shuffle 3</button>
+      </div>
+      <div class="snacks-grid" id="snacksGrid"></div>
+    </section>
 
     <!-- FILTER & SEARCH CONTROL DECK -->
     <section class="control-deck" aria-label="Filters">
@@ -237,18 +250,6 @@
           <button class="toggle-chip" id="btnVisitedOnly" aria-pressed="false" data-i18n="flt_visited">✓ Been There Only</button>
         </div>
       </div>
-
-      <!-- 🍡 TOP 3 SNACKS OF THE DAY (GROCERY · STREET STALL · SNACK SHOP) -->
-      <section class="snacks-box" id="snacksBox" aria-label="Top 3 Hong Kong Snacks of the Day">
-        <div class="snacks-head">
-          <div>
-            <div class="snacks-title" id="snacksTitle">🍡 TOP 3 HK SNACKS TODAY</div>
-            <div class="snacks-sub">1 GROCERY · 1 STREET STALL · 1 SNACK SHOP — ROTATES DAILY</div>
-          </div>
-          <button class="comic-btn btn-yellow" id="btnShuffleSnacks" style="padding:5px 10px;font-size:11.5px;">↻ Shuffle 3</button>
-        </div>
-        <div class="snacks-grid" id="snacksGrid"></div>
-      </section>
 
       <div id="eatsTrendingSection" class="eats-trending-wrap">
         <div class="eats-section-banner halftone-red">
@@ -533,12 +534,12 @@
   </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=27"></script>
-  <script src="./data/new-spots-fallback.js?v=27"></script>
-  <script src="./data/briefing-fallback.js?v=27"></script>
-  <script src="./data/snacks-fallback.js?v=27"></script>
-  <script src="./zine.js?v=27"></script>
-  <script src="./showdown.js?v=27"></script>
-  <script src="./app.js?v=27"></script>
+  <script src="./data/events-fallback.js?v=28"></script>
+  <script src="./data/new-spots-fallback.js?v=28"></script>
+  <script src="./data/briefing-fallback.js?v=28"></script>
+  <script src="./data/snacks-fallback.js?v=28"></script>
+  <script src="./zine.js?v=28"></script>
+  <script src="./showdown.js?v=28"></script>
+  <script src="./app.js?v=28"></script>
 </body>
 </html>

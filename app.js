@@ -726,6 +726,7 @@ function updateMobileFilterBadge() {
 /* ---------- Master Render ---------- */
 function render() {
   updateMobileFilterBadge();
+  window.HK_SHOWDOWN?.renderDailySnacks(state.lang, shareItem);
   if (window.HK_EXT) {
     window.HK_EXT.renderMtrBar(state.events, state.spots, state.lang, render);
   }

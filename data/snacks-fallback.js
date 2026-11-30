@@ -7,7 +7,8 @@ window.HK_SNACKS = [
     "name_zh": "卡樂B 熱浪香辣薯片 / 燒烤味粟一燒",
     "price": "HK$12",
     "district": "Citywide",
-    "take": "Hong Kong's undisputed late-night convenience store king. Grab the red Ethnik Hot & Spicy pack — nothing pairs better with a cold Tsingtao on a humid night."
+    "take": "Hong Kong's undisputed late-night convenience store king. Grab the red Ethnik Hot & Spicy pack — nothing pairs better with a cold Tsingtao on a humid night.",
+    "image": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-donki-sweetpotato",
@@ -17,7 +18,8 @@ window.HK_SNACKS = [
     "name_zh": "驚安之殿堂 烤日本甜番薯",
     "price": "HK$22",
     "district": "CWB / TST / Central",
-    "take": "Smell it from two escalators away. Go for the smaller, slightly caramelized ones near the back of the warmer — basically molten brown-sugar custard."
+    "take": "Smell it from two escalators away. Go for the smaller, slightly caramelized ones near the back of the warmer — basically molten brown-sugar custard.",
+    "image": "https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-711-siumai",
@@ -27,7 +29,8 @@ window.HK_SNACKS = [
     "name_zh": "7-Eleven 蒜蓉豉油魚肉燒賣",
     "price": "HK$14",
     "district": "Citywide",
-    "take": "Every Hong Konger has a 2am core memory with this cup. Ask for extra sweet soy and chili oil — skip the curry sauce."
+    "take": "Every Hong Konger has a 2am core memory with this cup. Ask for extra sweet soy and chili oil — skip the curry sauce.",
+    "image": "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-ms-pistachio",
@@ -37,7 +40,8 @@ window.HK_SNACKS = [
     "name_zh": "馬莎特濃牛奶朱古力餅",
     "price": "HK$29",
     "district": "Central / CWB / TST",
-    "take": "Way more chocolate than biscuit. Keep the pack in the fridge for 20 minutes before opening so the snap hits right."
+    "take": "Way more chocolate than biscuit. Keep the pack in the fridge for 20 minutes before opening so the snap hits right.",
+    "image": "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-vita-glass",
@@ -47,7 +51,8 @@ window.HK_SNACKS = [
     "name_zh": "玻璃樽凍維他奶 / 維他檸檬茶",
     "price": "HK$9",
     "district": "Citywide",
-    "take": "The glass bottle tastes 40% better than the carton and everyone in Hong Kong knows it. Drink it standing right next to the red plastic crate."
+    "take": "The glass bottle tastes 40% better than the carton and everyone in Hong Kong knows it. Drink it standing right next to the red plastic crate.",
+    "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-759-ricecrackers",
@@ -57,7 +62,8 @@ window.HK_SNACKS = [
     "name_zh": "759阿信屋 日本黑椒米餅",
     "price": "HK$16",
     "district": "Citywide",
-    "take": "Sharp cracked pepper bite, zero grease, and half the price of Causeway Bay department-store snacks. Dangerous desk drawer fuel."
+    "take": "Sharp cracked pepper bite, zero grease, and half the price of Causeway Bay department-store snacks. Dangerous desk drawer fuel.",
+    "image": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-garden-wafer",
@@ -67,7 +73,8 @@ window.HK_SNACKS = [
     "name_zh": "嘉頓花生威化餅",
     "price": "HK$10",
     "district": "Citywide",
-    "take": "Retro Hong Kong pantry staple that still holds up. The roasted peanut cream ratio beats every imported wafer on the shelf."
+    "take": "Retro Hong Kong pantry staple that still holds up. The roasted peanut cream ratio beats every imported wafer on the shelf.",
+    "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-mammy-eggbubble",
@@ -77,7 +84,8 @@ window.HK_SNACKS = [
     "name_zh": "媽咪雞蛋仔 (原味 / 粒粒朱古力)",
     "price": "HK$24",
     "district": "TST & Yau Ma Tei",
-    "take": "Skip the gimmick toppings and order plain or dark chocolate chip. Eat the first three puffs immediately while the outer shell is still paper-thin and shattering."
+    "take": "Skip the gimmick toppings and order plain or dark chocolate chip. Eat the first three puffs immediately while the outer shell is still paper-thin and shattering.",
+    "image": "https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-kwankee-putchaiko",
@@ -87,7 +95,8 @@ window.HK_SNACKS = [
     "name_zh": "坤記糕品 黃糖紅豆缽仔糕",
     "price": "HK$10",
     "district": "Sham Shui Po",
-    "take": "Two bamboo skewers, chewy old-school rice-flour bounce, and generous red beans. Grab one warm right outside Sham Shui Po Exit B2."
+    "take": "Two bamboo skewers, chewy old-school rice-flour bounce, and generous red beans. Grab one warm right outside Sham Shui Po Exit B2.",
+    "image": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-kungwo-tofu",
@@ -97,7 +106,8 @@ window.HK_SNACKS = [
     "name_zh": "公和荳品廠 煎釀豆腐 / 凍豆漿",
     "price": "HK$20",
     "district": "Sham Shui Po",
-    "take": "Crispy golden skin, silky bean-curd center, hit with sweet soy and chili. Pair with an ice-cold house soy milk for under $30 total."
+    "take": "Crispy golden skin, silky bean-curd center, hit with sweet soy and chili. Pair with an ice-cold house soy milk for under $30 total.",
+    "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-cheunghing-shengjian",
@@ -107,7 +117,8 @@ window.HK_SNACKS = [
     "name_zh": "祥興記上海生煎包",
     "price": "HK$40",
     "district": "TST & Yau Ma Tei",
-    "take": "Bite a tiny vent hole first or you will wear the boiling pork broth on your shirt. Best eaten standing on Lock Road five minutes after a gig."
+    "take": "Bite a tiny vent hole first or you will wear the boiling pork broth on your shirt. Best eaten standing on Lock Road five minutes after a gig.",
+    "image": "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-hop-yik-tai",
@@ -117,7 +128,8 @@ window.HK_SNACKS = [
     "name_zh": "合益泰小食 混醬豬腸粉",
     "price": "HK$14",
     "district": "Sham Shui Po",
-    "take": "Tell the auntie 'all sauces' (全醬) — thick peanut-sesame paste, sweet hoisin, soy, and toasted sesame seeds over ridiculously thin steamed rice rolls."
+    "take": "Tell the auntie 'all sauces' (全醬) — thick peanut-sesame paste, sweet hoisin, soy, and toasted sesame seeds over ridiculously thin steamed rice rolls.",
+    "image": "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-pineapple-butter",
@@ -127,7 +139,8 @@ window.HK_SNACKS = [
     "name_zh": "金華冰廳 新鮮出爐菠蘿油",
     "price": "HK$15",
     "district": "TST & Yau Ma Tei",
-    "take": "Crackling warm sugar crust colliding with a thick slab of ice-cold salted butter. Only worth it straight off the tray — never reheated."
+    "take": "Crackling warm sugar crust colliding with a thick slab of ice-cold salted butter. Only worth it straight off the tray — never reheated.",
+    "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-feijie-skewers",
@@ -137,7 +150,8 @@ window.HK_SNACKS = [
     "name_zh": "肥姐小食店 大皇牌生腸墨魚串",
     "price": "HK$22",
     "district": "TST & Yau Ma Tei",
-    "take": "Crunchy chilled orange-braised octopus drowned in pungent yellow mustard and sweet soy. Pure Mong Kok neon street-food theater."
+    "take": "Crunchy chilled orange-braised octopus drowned in pungent yellow mustard and sweet soy. Pure Mong Kok neon street-food theater.",
+    "image": "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-salted-egg-fishskin",
@@ -147,7 +161,8 @@ window.HK_SNACKS = [
     "name_zh": "鹹蛋黃脆魚皮",
     "price": "HK$48",
     "district": "Central / CWB",
-    "take": "Ridiculously rich curry-leaf and salted egg yolk dust on ultra-crisp fish skin. Open it at a house pre-drink and watch the bag disappear in four minutes."
+    "take": "Ridiculously rich curry-leaf and salted egg yolk dust on ultra-crisp fish skin. Open it at a house pre-drink and watch the bag disappear in four minutes.",
+    "image": "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-black-thunder",
@@ -157,7 +172,8 @@ window.HK_SNACKS = [
     "name_zh": "日本雷神朱古力威化棒",
     "price": "HK$6",
     "district": "Citywide",
-    "take": "Six Hong Kong dollars for maximum dark-cocoa cookie crunch. Buy five at the checkout and thank yourself on the MTR ride home."
+    "take": "Six Hong Kong dollars for maximum dark-cocoa cookie crunch. Buy five at the checkout and thank yourself on the MTR ride home.",
+    "image": "https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-kc-thai-mango",
@@ -167,7 +183,8 @@ window.HK_SNACKS = [
     "name_zh": "九龍城泰式斑蘭千層糕 / 酸辣芒果",
     "price": "HK$28",
     "district": "Kowloon East",
-    "take": "Walk down South Wall Road and grab the warm green pandan tray right off the counter — fragrant, bouncy, and leagues above supermarket versions."
+    "take": "Walk down South Wall Road and grab the warm green pandan tray right off the counter — fragrant, bouncy, and leagues above supermarket versions.",
+    "image": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-taiwan-nougat",
@@ -177,7 +194,8 @@ window.HK_SNACKS = [
     "name_zh": "台灣香蔥牛軋糖夾心餅",
     "price": "HK$38",
     "district": "Causeway Bay / Central",
-    "take": "Savory spring-onion soda crackers hugging chewy milky nougat. Give one 8 seconds in the microwave if you want the center gooey."
+    "take": "Savory spring-onion soda crackers hugging chewy milky nougat. Give one 8 seconds in the microwave if you want the center gooey.",
+    "image": "https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-shrimp-crackers-ssp",
@@ -187,7 +205,8 @@ window.HK_SNACKS = [
     "name_zh": "傳統炭燒肉鬆紫菜鳳凰卷",
     "price": "HK$35",
     "district": "Sheung Wan / SSP",
-    "take": "Paper-thin egg batter folded around salty pork floss and crispy nori. Buy the small clear-bag packs instead of tourist gift tins."
+    "take": "Paper-thin egg batter folded around salty pork floss and crispy nori. Buy the small clear-bag packs instead of tourist gift tins.",
+    "image": "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-matcha-mochi",
@@ -197,7 +216,8 @@ window.HK_SNACKS = [
     "name_zh": "手包新鮮呂宋芒果糯米糍",
     "price": "HK$18",
     "district": "Lantau & Islands / MK",
-    "take": "Thin pillowy glutinous skin wrapped around half a cold, sweet Manila mango. Eat it the same afternoon before the skin firms up."
+    "take": "Thin pillowy glutinous skin wrapped around half a cold, sweet Manila mango. Eat it the same afternoon before the skin firms up.",
+    "image": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80"
   },
   {
     "id": "snk-milo-nuggets",
@@ -207,6 +227,7 @@ window.HK_SNACKS = [
     "name_zh": "美祿朱古力脆粒",
     "price": "HK$11",
     "district": "Citywide",
-    "take": "Compressed malt-chocolate cubes that taste like eating Milo powder straight off the spoon without the mess. Elite movie-night pocket snack."
+    "take": "Compressed malt-chocolate cubes that taste like eating Milo powder straight off the spoon without the mess. Elite movie-night pocket snack.",
+    "image": "https://images.unsplash.com/photo-1548907040-4baa42d10919?auto=format&fit=crop&w=900&q=80"
   }
 ];

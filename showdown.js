@@ -606,11 +606,17 @@ window.HK_SHOWDOWN = {
         <article class="snack-card">
           <div class="snack-top slot-${esc(sn.slot)}">
             <span>${esc(sn.where)}</span>
-            <span class="snack-price">${esc(sn.price)}</span>
+            <span class="snack-price">${esc(sn.district)}</span>
           </div>
+          ${sn.image ? `
+            <div class="snack-hero">
+              <img src="${esc(sn.image)}" alt="${esc(sn.name)}" decoding="async" onerror="this.parentElement.remove()" />
+              <span class="snack-price-float">${esc(sn.price)}</span>
+            </div>
+          ` : ''}
           <div class="snack-body">
             <div class="snack-name">${esc(lang === 'zh' ? sn.name_zh : sn.name)}</div>
-            <div class="snack-zh">${esc(lang === 'zh' ? sn.name : sn.name_zh)} · ${esc(sn.district)}</div>
+            <div class="snack-zh">${esc(lang === 'zh' ? sn.name : sn.name_zh)}</div>
             <p class="snack-take">${esc(sn.take)}</p>
             <div class="snack-actions">
               <button class="comic-btn ${isTried ? 'btn-yellow' : ''}" data-snack-tried="${esc(sn.id)}">${isTried ? '✓ Tried!' : '☆ Try It'}</button>

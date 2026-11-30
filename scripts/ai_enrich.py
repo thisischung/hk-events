@@ -25,9 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 CTX = ssl.create_default_context()
 
-API_KEY = os.environ.get("AI_API_KEY", "").strip()
-BASE_URL = os.environ.get("AI_BASE_URL", "https://inference-api.nousresearch.com/v1").rstrip("/")
-MODEL = os.environ.get("AI_MODEL", "Hermes-4-70B")
+API_KEY = (os.environ.get("AI_API_KEY") or "").strip()
+BASE_URL = (os.environ.get("AI_BASE_URL") or "https://inference-api.nousresearch.com/v1").strip().rstrip("/")
+MODEL = (os.environ.get("AI_MODEL") or "Hermes-4-70B").strip()
 
 
 def call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 900) -> str:

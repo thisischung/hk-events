@@ -567,5 +567,85 @@ window.HK_SHOWDOWN = {
         }
       });
     });
+  },
+
+  /* ---- 7. 🍡 Top 3 Hong Kong Snacks of the Day (Grocery · Street Stall · Snack Shop) ---- */
+  snackOffset: 0,
+
+  renderDailySnacks(lang, shareFn) {
+    const grid = document.getElementById('snacksGrid');
+    const titleEl = document.getElementById('snacksTitle');
+    const all = window.HK_SNACKS || [];
+    if (!grid || all.length === 0) return;
+
+    // Deterministic HKT daily seed so every morning rotates to 3 fresh snacks
+    const hkt = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Hong_Kong' }));
+    const daySeed = hkt.getFullYear() * 366 + hkt.getMonth() * 31 + hkt.getDate() + this.snackOffset;
+
+    const pickFrom = slot => {
+      const pool = all.filter(s => s.slot === slot);
+      if (!pool.length) return null;
+      return pool[Math.abs(daySeed) % pool.length];
+    };
+    const picks = [pickFrom('grocery'), pickFrom('street'), pickFrom('shop')].filter(Boolean);
+
+    if (titleEl) {
+      titleEl.textContent = lang === 'zh'
+        ? '🍡 今日香港三大零食推介'
+        : `🍡 TOP 3 HK SNACKS TODAY (${hkt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()})`;
+    }
+
+    let tried = new Set();
+    try { tried = new Set(JSON.parse(localStorage.getItem('hkpop_snacks_tried') || '[]')); } catch (_) {}
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    grid.innerHTML = picks.map(sn => {
+      const isTried = tried.has(sn.id);
+      const mapQ = encodeURIComponent(`${sn.name} Hong Kong`);
+      return `
+        <article class="snack-card">
+          <div class="snack-top slot-${esc(sn.slot)}">
+            <span>${esc(sn.where)}</span>
+            <span class="snack-price">${esc(sn.price)}</span>
+          </div>
+          <div class="snack-body">
+            <div class="snack-name">${esc(lang === 'zh' ? sn.name_zh : sn.name)}</div>
+            <div class="snack-zh">${esc(lang === 'zh' ? sn.name : sn.name_zh)} · ${esc(sn.district)}</div>
+            <p class="snack-take">${esc(sn.take)}</p>
+            <div class="snack-actions">
+              <button class="comic-btn ${isTried ? 'btn-yellow' : ''}" data-snack-tried="${esc(sn.id)}">${isTried ? '✓ Tried!' : '☆ Try It'}</button>
+              <a class="comic-btn" href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener">Find ↗</a>
+              <button class="comic-btn btn-cyan" data-snack-share="${esc(sn.id)}">Share ↗</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-snack-tried]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const id = btn.dataset.snackTried;
+        if (tried.has(id)) tried.delete(id);
+        else {
+          tried.add(id);
+          window.HK_EXT?.popBurst('YUM!', e.clientX, e.clientY);
+        }
+        try { localStorage.setItem('hkpop_snacks_tried', JSON.stringify([...tried])); } catch (_) {}
+        this.renderDailySnacks(lang, shareFn);
+      });
+    });
+
+    grid.querySelectorAll('[data-snack-share]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const sn = picks.find(x => x.id === btn.dataset.snackShare);
+        if (!sn) return;
+        shareFn({
+          title: `🍡 HK POP! Snack Drop: ${sn.name}`,
+          text: `🍡 Today's HK Snack Drop: ${sn.name} (${sn.name_zh}) — ${sn.price} at ${sn.where}. ${sn.take}`,
+          hash: '#eats',
+          buttonEl: e.currentTarget
+        });
+      });
+    });
   }
 };

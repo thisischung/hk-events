@@ -1164,6 +1164,136 @@ html.theme-neon .pulse-chip {
   margin-top: 26px;
 }
 
+/* 🍡 TOP 3 HK SNACKS OF THE DAY STRIP */
+.snacks-box {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 22px;
+}
+html.theme-neon .snacks-box {
+  background: #161B26;
+  border-color: #FFD400;
+}
+.snacks-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2.5px solid var(--ink);
+}
+.snacks-title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: var(--red);
+}
+.snacks-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #555;
+  margin-top: 3px;
+}
+html.theme-neon .snacks-sub { color: #B9C2D3; }
+.snacks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.snack-card {
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.snack-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html.theme-neon .snack-card {
+  background: #1F2636;
+  border-color: #485673;
+}
+.snack-top {
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.snack-top.slot-grocery { background: var(--cyan); color: #fff; }
+.snack-top.slot-street  { background: var(--red); color: #fff; }
+.snack-top.slot-shop    { background: var(--yellow); color: #111; }
+.snack-price {
+  background: var(--white);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.snack-body {
+  padding: 10px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+.snack-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.snack-zh {
+  font-size: 11.5px;
+  color: #555;
+  font-weight: 600;
+}
+html.theme-neon .snack-zh { color: #B9C2D3; }
+.snack-take {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 4px 0 6px;
+}
+.snack-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.snack-actions .comic-btn {
+  padding: 4px 8px;
+  font-size: 10.5px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+@media (max-width: 780px) {
+  .snacks-grid {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .snacks-grid::-webkit-scrollbar { display: none; }
+  .snack-card {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+}
+
 .eat-card {
   background: var(--white);
   border: var(--border);

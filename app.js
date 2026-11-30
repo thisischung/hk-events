@@ -1138,6 +1138,7 @@ function buildSpotCard(sp) {
 }
 
 function renderEats(spots) {
+  window.HK_SHOWDOWN?.renderDailySnacks(state.lang, shareItem);
   const monthKey = `${state.year}-${String(state.month + 1).padStart(2, '0')}`;
   const monthAll = state.spots.filter(s => s.month === monthKey);
   const triedCount = monthAll.filter(s => state.visitedIds.has(s.id)).length;
@@ -1843,6 +1844,12 @@ document.getElementById('deckModal')?.addEventListener('click', e => {
 document.getElementById('btnOpenWheel')?.addEventListener('click', () => {
   const pool = getFilteredSpots();
   window.HK_SHOWDOWN?.openWheel(pool.length >= 2 ? pool : state.spots, jumpToSpot);
+});
+document.getElementById('btnShuffleSnacks')?.addEventListener('click', e => {
+  if (!window.HK_SHOWDOWN) return;
+  window.HK_SHOWDOWN.snackOffset += 1;
+  window.HK_EXT?.popBurst('CRUNCH!', e.clientX, e.clientY);
+  window.HK_SHOWDOWN.renderDailySnacks(state.lang, shareItem);
 });
 document.getElementById('btnSpinWheelNow')?.addEventListener('click', () => {
   window.HK_SHOWDOWN?.spinWheel();

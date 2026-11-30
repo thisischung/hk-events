@@ -617,11 +617,21 @@ def main():
     notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
 
     print(f"Fetching live HK data for {start_date} .. {end_date} ...")
+    prev_events = json.loads((DATA_DIR / "events.json").read_text(encoding="utf-8")) if (DATA_DIR / "events.json").exists() else []
+
     ra_events = fetch_ra_hk(start_date, end_date)
     hkc_events = fetch_hkclubbing_hk(start_date, end_date)
     eb_events = fetch_eventbrite_hk(start_date, end_date)
     lcsd_events = fetch_lcsd_hk(start_date, end_date, max_items=18)
     rss_spots = fetch_rss_new_eats(next_month)
+
+    # Resilience guard: if a live source has a transient timeout (0 results), keep its previous items
+    if not hkc_events:
+        hkc_events = [e for e in prev_events if e.get("source") == "HKClubbing" and start_date <= e.get("date", "") <= end_date]
+    if not ra_events:
+        ra_events = [e for e in prev_events if e.get("source") == "Resident Advisor HK" and start_date <= e.get("date", "") <= end_date]
+    if not eb_events:
+        eb_events = [e for e in prev_events if e.get("source") == "Eventbrite HK" and start_date <= e.get("date", "") <= end_date]
 
     # Auto-tag kid_friendly, pet_friendly & HK utility tags (indoor, cash_only, booking)
     def tag_flags(item, is_spot=False):

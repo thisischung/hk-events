@@ -38,39 +38,48 @@ export default {
     history.push(now);
     RATE_MAP.set(ip, history);
 
-    if (!env.AI_API_KEY) {
+    const apiKey = (env.AI_API_KEY || "").trim();
+    if (!apiKey) {
       return Response.json({ error: "AI_API_KEY secret not set on Worker." }, { status: 500, headers: cors });
     }
 
     const { query, context } = await request.json();
-    const model = env.AI_MODEL || "Hermes-4.3-36B";
-    const res = await fetch(`${(env.AI_BASE_URL || "https://inference-api.nousresearch.com/v1").replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.AI_API_KEY}`,
-        "Content-Type": "application/json",
-        "User-Agent": "HK-POP-Worker/1.0",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.55,
-        max_tokens: 340,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are HK POP!, a dry, culturally tuned-in Hong Kong local concierge (Cool Insider voice — The Infatuation meets Resident Advisor). " +
-              "Given the user's request and the provided live Hong Kong events, restaurants, and snacks JSON, recommend a sharp 2-3 stop plan using ONLY real names from the JSON. " +
-              "Keep it to 3-4 crisp sentences, include MTR/district logic, zero PR fluff."
-          },
-          { role: "user", content: `Request: ${String(query || "").slice(0, 300)}\n\nLive HK options:\n${JSON.stringify(context || {}).slice(0, 7500)}` }
-        ]
-      })
-    });
-    if (!res.ok) {
-      return Response.json({ error: `Upstream LLM ${res.status}` }, { status: 502, headers: cors });
+    const baseUrl = (env.AI_BASE_URL || "https://inference-api.nousresearch.com/v1").trim().replace(/\/$/, "");
+    const candidates = [env.AI_MODEL, "Hermes-4.3-36B", "google/gemini-2.5-flash", "Hermes-4-70B"].filter(Boolean);
+
+    let lastStatus = 502;
+    for (const model of [...new Set(candidates)]) {
+      const res = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "User-Agent": "HK-POP-Worker/1.0",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.55,
+          max_tokens: 340,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are HK POP!, a dry, culturally tuned-in Hong Kong local concierge (Cool Insider voice — The Infatuation meets Resident Advisor). " +
+                "Given the user's request and the provided live Hong Kong events, restaurants, and snacks JSON, recommend a sharp 2-3 stop plan using ONLY real names from the JSON. " +
+                "Keep it to 3-4 crisp sentences, include MTR/district logic, zero PR fluff."
+            },
+            { role: "user", content: `Request: ${String(query || "").slice(0, 300)}\n\nLive HK options:\n${JSON.stringify(context || {}).slice(0, 7500)}` }
+          ]
+        })
+      });
+      lastStatus = res.status;
+      if (res.status === 404) continue;
+      if (!res.ok) {
+        return Response.json({ error: `Upstream LLM ${res.status}` }, { status: 502, headers: cors });
+      }
+      const data = await res.json();
+      return Response.json({ reply: data?.choices?.[0]?.message?.content?.trim() || "", model }, { headers: cors });
     }
-    const data = await res.json();
-    return Response.json({ reply: data?.choices?.[0]?.message?.content?.trim() || "", model }, { headers: cors });
+    return Response.json({ error: `Upstream LLM ${lastStatus}` }, { status: 502, headers: cors });
   }
 };

@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=22" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
 </head>
 <body>
   <div class="page-shell">
@@ -120,7 +120,7 @@
             aria-label="Search events"
           />
           <button class="comic-btn" id="btnMobileFilters" aria-expanded="false">
-            Filters <span class="saved-count hidden" id="activeFilterBadge">0</span>
+            ⚙ Filters <span class="saved-count hidden" id="activeFilterBadge">0</span>
           </button>
         </div>
 
@@ -142,6 +142,8 @@
           <button class="toggle-chip" id="btnIndoorOnly" aria-pressed="false" data-i18n="flt_indoor">☂ Rain-Safe</button>
           <button class="toggle-chip" id="btnNearMe" aria-pressed="false">📍 Near Me</button>
           <button class="toggle-chip" id="btnWeekendOnly" aria-pressed="false" data-i18n="flt_weekend">Weekends</button>
+          <button class="toggle-chip mobile-only-chip" id="btnMobileZine">📰 Sunday Zine</button>
+          <button class="toggle-chip mobile-only-chip" id="btnMobileGridToggle">▦ Switch Grid/Ribbon</button>
         </div>
 
         <!-- HONG KONG MTR LINE EXPLORER STRIP -->
@@ -442,11 +444,20 @@
     </div>
   </div>
 
+  <!-- NATIVE-STYLE MOBILE BOTTOM TAB BAR (<=640px ONLY) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button class="mob-tab active" data-mob-view="calendar"><span>📅</span><small>Calendar</small></button>
+    <button class="mob-tab" data-mob-view="list"><span>☰</span><small>List</small></button>
+    <button class="mob-tab" data-mob-view="map"><span>🗺</span><small>Map</small></button>
+    <button class="mob-tab" data-mob-view="eats"><span>🍜</span><small>Eats</small></button>
+    <button class="mob-tab mob-tab-spin" id="btnMobSpin"><span>⚡</span><small>Spin</small></button>
+  </nav>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=22"></script>
-  <script src="./data/new-spots-fallback.js?v=22"></script>
-  <script src="./zine.js?v=22"></script>
-  <script src="./showdown.js?v=22"></script>
-  <script src="./app.js?v=22"></script>
+  <script src="./data/events-fallback.js?v=23"></script>
+  <script src="./data/new-spots-fallback.js?v=23"></script>
+  <script src="./zine.js?v=23"></script>
+  <script src="./showdown.js?v=23"></script>
+  <script src="./app.js?v=23"></script>
 </body>
 </html>

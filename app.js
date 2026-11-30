@@ -1066,6 +1066,7 @@ function renderEats(spots) {
 function switchView(viewName) {
   state.view = viewName;
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  document.querySelectorAll('[data-mob-view]').forEach(b => b.classList.toggle('active', b.dataset.mobView === viewName));
   render();
 }
 
@@ -1444,10 +1445,30 @@ if (els.mobileSearchProxy) {
 if (els.btnMobileFilters) {
   els.btnMobileFilters.addEventListener('click', () => {
     const open = els.filterInputs.classList.toggle('mobile-open');
+    document.getElementById('mtrLineBar')?.classList.toggle('mobile-open', open);
     els.btnMobileFilters.classList.toggle('active', open);
     els.btnMobileFilters.setAttribute('aria-expanded', String(open));
   });
 }
+
+// Native iPhone Bottom Tab Bar + Drawer Quick Actions
+document.querySelectorAll('[data-mob-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchView(btn.dataset.mobView);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+document.getElementById('btnMobSpin')?.addEventListener('click', () => {
+  generateSpinPlan(state.spinVibe);
+  els.spinModal.classList.add('open');
+});
+document.getElementById('btnMobileZine')?.addEventListener('click', () => {
+  window.HK_EXT?.openZine(getFilteredEvents(true), getFilteredSpots(), state.lang, openModal, jumpToSpot);
+});
+document.getElementById('btnMobileGridToggle')?.addEventListener('click', () => {
+  state.calMode = state.calMode === 'ribbon' ? 'grid' : 'ribbon';
+  render();
+});
 
 els.btnFreeOnly.addEventListener('click', () => {
   state.freeOnly = !state.freeOnly;

@@ -1946,16 +1946,21 @@ html.theme-neon .hk-skyline-bg g {
   }
 }
 
+.mobile-only-chip,
+.mobile-bottom-nav {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .page-shell {
-    padding: 10px 10px 36px;
+    padding: 8px 10px 84px;
   }
 
-  /* Clean, airy mobile masthead */
+  /* Slim 1-line native iPhone header (~52px) */
   .masthead {
-    padding: 10px 12px;
-    gap: 8px;
-    margin-bottom: 10px;
+    padding: 8px 12px;
+    gap: 0;
+    margin-bottom: 8px;
     box-shadow: var(--shadow-sm);
     position: relative;
   }
@@ -1963,7 +1968,6 @@ html.theme-neon .hk-skyline-bg g {
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    padding-right: 0;
     width: 100%;
   }
   .brand-utils {
@@ -1975,52 +1979,89 @@ html.theme-neon .hk-skyline-bg g {
     box-shadow: 2px 2px 0 var(--ink);
   }
   .brand-title {
-    font-size: 30px;
-    text-shadow: 2.5px 2.5px 0 var(--ink);
+    font-size: 28px;
+    text-shadow: 2px 2px 0 var(--ink);
   }
-  .brand-tagline {
+  .brand-tagline,
+  .masthead-actions {
     display: none;
   }
-  .masthead-actions {
+
+  /* Native Sticky Bottom Tab Bar for iPhone */
+  .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-    width: 100%;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    background: var(--white);
+    border-top: 3px solid var(--ink);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    gap: 4px;
   }
-  #btnSpinNight {
-    grid-column: 1 / -1;
-    padding: 7px 10px;
-    font-size: 12px;
+  html.theme-neon .mobile-bottom-nav {
+    background: #141923;
+    border-top-color: #FFD400;
   }
-  .comic-strip-3 {
-    grid-template-columns: 1fr;
-  }
-  .masthead-actions .comic-btn {
-    padding: 7px 4px;
-    font-size: 11px;
+  .mob-tab {
+    border: 2px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 1px;
+    padding: 4px 2px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  html.theme-neon .mob-tab {
+    color: #B9C2D3;
+  }
+  .mob-tab span {
+    font-size: 17px;
+    line-height: 1.1;
+  }
+  .mob-tab small {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .mob-tab.active {
+    background: var(--yellow);
+    color: var(--ink);
+    border-color: var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
-    white-space: nowrap;
+  }
+  .mob-tab-spin {
+    background: var(--red);
+    color: var(--white) !important;
+    border-color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
   }
 
-  /* Single-line scrollable category strip + collapsible filter drawer */
+  /* Ultra-clean Control Deck: 1 swipe strip + Search/Filters row (MTR & toggles tucked inside Filters!) */
   .control-deck {
-    padding: 10px;
-    gap: 8px;
-    margin-bottom: 10px;
+    padding: 8px 10px;
+    gap: 6px;
+    margin-bottom: 8px;
     box-shadow: var(--shadow-sm);
     overflow: hidden;
   }
   .control-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
   }
   .category-strip {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 3px;
+    padding-bottom: 2px;
     scrollbar-width: none;
   }
   .category-strip::-webkit-scrollbar {
@@ -2029,7 +2070,7 @@ html.theme-neon .hk-skyline-bg g {
   .cat-pill {
     flex: 0 0 auto;
     font-size: 11.5px;
-    padding: 6px 10px;
+    padding: 5px 10px;
   }
 
   .mobile-filter-bar {
@@ -2041,16 +2082,17 @@ html.theme-neon .hk-skyline-bg g {
     flex: 1;
     min-width: 0;
     font-size: 13px;
-    padding: 7px 10px;
+    padding: 6px 10px;
   }
   .mobile-filter-bar .comic-btn {
     flex-shrink: 0;
-    padding: 7px 11px;
+    padding: 6px 11px;
     font-size: 12px;
     box-shadow: 2px 2px 0 var(--ink);
   }
 
-  .filter-inputs {
+  .filter-inputs,
+  .mtr-line-bar {
     display: none;
     padding-top: 8px;
     border-top: 2px dashed var(--ink);
@@ -2059,6 +2101,16 @@ html.theme-neon .hk-skyline-bg g {
   }
   .filter-inputs.mobile-open {
     display: flex;
+  }
+  .mtr-line-bar.mobile-open {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mobile-only-chip {
+    display: inline-flex;
   }
   #searchInput {
     display: none;
@@ -2071,9 +2123,9 @@ html.theme-neon .hk-skyline-bg g {
     padding: 6px 9px;
   }
 
-  /* Tight single-row month header */
+  /* Single crisp Month Bar — no extra stacked rows! */
   .nav-strip {
-    gap: 6px;
+    gap: 0;
     margin-bottom: 8px;
   }
   .month-controls {
@@ -2083,62 +2135,26 @@ html.theme-neon .hk-skyline-bg g {
     gap: 6px;
   }
   .month-controls .comic-btn {
-    padding: 6px 10px;
+    padding: 5px 10px;
     font-size: 12px;
     box-shadow: 2px 2px 0 var(--ink);
     white-space: nowrap;
   }
   .month-heading {
-    font-size: 24px;
-    padding: 5px 10px;
+    font-size: 22px;
+    padding: 4px 10px;
     min-width: 0;
     white-space: nowrap;
   }
-  #btnQuickTonight {
-    grid-column: 1 / 2;
-    justify-content: center;
-    font-size: 11px;
-    padding: 6px 6px;
-  }
-  #btnQuickWeekend {
-    grid-column: 2 / 3;
-    justify-content: center;
-    font-size: 11px;
-    padding: 6px 6px;
-  }
-  #btnOpenZine {
-    grid-column: 3 / 4;
-    justify-content: center;
-    font-size: 11px;
-    padding: 6px 6px;
-  }
-  .nav-right-group {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .weather-pill,
-  .result-caption {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-    font-size: 10.5px;
-    padding: 5px 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
+  #btnQuickTonight,
+  #btnQuickWeekend,
+  #btnOpenZine,
+  .nav-right-group,
   .cal-mode-bar {
-    gap: 6px;
-    margin-bottom: 8px;
+    display: none;
   }
-  .cal-mode-bar .toggle-chip {
-    flex: 1;
-    justify-content: center;
-    font-size: 11.5px;
-    padding: 6px 8px;
+  .comic-strip-3 {
+    grid-template-columns: 1fr;
   }
 }
 

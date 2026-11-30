@@ -658,6 +658,20 @@ def main():
                 item["solo_counter"] = any(w in txt for w in ("counter", "noodle", "bagel", "tofufa", "coffee", "cafe", "café", "sushi", "basehall", "bar", "toast", "matcha"))
             if "date_spot" not in item:
                 item["date_spot"] = item.get("type") == "bar" or any(w in txt for w in ("wine", "bistro", "rooftop", "pizza", "italian", "cocktail", "whisky", "dining room", "aperitivo"))
+            if "hours" not in item:
+                if "sun hing" in txt:
+                    item["hours"] = "03:00–16:00"
+                elif "bing kee" in txt:
+                    item["hours"] = "07:00–15:30"
+                elif item.get("type") == "bar":
+                    item["hours"] = "17:00–02:00"
+                    item["happy_hour"] = "17:00–20:00"
+                elif item.get("type") == "cafe":
+                    item["hours"] = "08:30–18:30"
+                elif item.get("late_night"):
+                    item["hours"] = "17:30–01:00"
+                else:
+                    item["hours"] = "12:00–22:30"
         return item
 
     # Merge curated (priority) + live scraped events, deduping by normalized title + date

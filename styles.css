@@ -347,6 +347,83 @@ html, body {
 .mini-flag.indoor { background: #ECE8FF; }
 .mini-flag.cash { background: #FFE2D1; }
 .mini-flag.book { background: #FFF2B2; }
+.mini-flag.open-now {
+  background: #00A859;
+  color: #FFFFFF;
+}
+.mini-flag.happy-hour {
+  background: #E6007E;
+  color: #FFFFFF;
+}
+
+/* Neighborhood Pulse Fly-To Bar on HK Map */
+.pulse-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.pulse-bar::-webkit-scrollbar { display: none; }
+.pulse-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.pulse-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--cyan);
+}
+.pulse-chip .pulse-cnt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 1px 6px;
+}
+html.theme-neon .pulse-chip {
+  background: #1F2636;
+  color: #F4F6FA;
+  border-color: #485673;
+}
+
+/* Pop-Art Feedback Toast */
+.hk-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9500;
+  background: var(--ink);
+  color: var(--yellow);
+  border: 3px solid var(--yellow);
+  box-shadow: 5px 5px 0 var(--red);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 10px 18px;
+  white-space: nowrap;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.hk-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 
 .btn-lang {
   padding: 5px 10px;
@@ -2155,6 +2232,36 @@ html.theme-neon .hk-skyline-bg g {
   }
   .comic-strip-3 {
     grid-template-columns: 1fr;
+  }
+
+  /* Native iOS Bottom-Sheet Modals on iPhone! */
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal-card,
+  .spin-modal-card,
+  .zine-modal-card {
+    max-width: 100%;
+    width: 100%;
+    max-height: 88vh;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 0 var(--ink);
+    animation: slideUpSheet 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  @keyframes slideUpSheet {
+    from { transform: translateY(48px); }
+    to   { transform: translateY(0); }
+  }
+  .modal-body {
+    padding: 14px 14px calc(22px + env(safe-area-inset-bottom));
+  }
+  .hk-toast {
+    bottom: 84px;
+    font-size: 11.5px;
   }
 }
 

@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=23" />
+  <link rel="stylesheet" href="./styles.css?v=24" />
 </head>
 <body>
   <div class="page-shell">
@@ -209,6 +209,7 @@
 
     <!-- VIEW 3: FREE OPENSTREETMAP / LEAFLET MAP -->
     <section id="mapView" class="hidden">
+      <div class="pulse-bar" id="mapPulseBar" aria-label="Fly to Hong Kong Neighborhood"></div>
       <div class="map-panel">
         <div id="hkMap"></div>
         <div class="map-legend">
@@ -444,6 +445,9 @@
     </div>
   </div>
 
+  <!-- POP-ART TOAST FEEDBACK -->
+  <div class="hk-toast" id="hkToast" role="status" aria-live="polite"></div>
+
   <!-- NATIVE-STYLE MOBILE BOTTOM TAB BAR (<=640px ONLY) -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <button class="mob-tab active" data-mob-view="calendar"><span>📅</span><small>Calendar</small></button>
@@ -454,10 +458,10 @@
   </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=23"></script>
-  <script src="./data/new-spots-fallback.js?v=23"></script>
-  <script src="./zine.js?v=23"></script>
-  <script src="./showdown.js?v=23"></script>
-  <script src="./app.js?v=23"></script>
+  <script src="./data/events-fallback.js?v=24"></script>
+  <script src="./data/new-spots-fallback.js?v=24"></script>
+  <script src="./zine.js?v=24"></script>
+  <script src="./showdown.js?v=24"></script>
+  <script src="./app.js?v=24"></script>
 </body>
 </html>

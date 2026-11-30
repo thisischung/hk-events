@@ -516,8 +516,49 @@ function secondaryText(en, zh) {
   return (state.lang === 'zh' && zh) ? en : (zh || '');
 }
 
+function showToast(msg) {
+  const el = document.getElementById('hkToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__hkToastTimer);
+  window.__hkToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function getHktMinutes() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Hong_Kong',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).formatToParts(new Date());
+    const h = Number(parts.find(p => p.type === 'hour')?.value || 0);
+    const m = Number(parts.find(p => p.type === 'minute')?.value || 0);
+    return h * 60 + m;
+  } catch (_) {
+    return null;
+  }
+}
+
+function isInTimeRange(rangeStr, nowMin) {
+  if (!rangeStr || nowMin === null) return false;
+  const m = rangeStr.match(/(\d{2}):(\d{2})\s*[–-]\s*(\d{2}):(\d{2})/);
+  if (!m) return false;
+  const start = Number(m[1]) * 60 + Number(m[2]);
+  const end = Number(m[3]) * 60 + Number(m[4]);
+  if (end < start) return nowMin >= start || nowMin <= end; // crosses midnight!
+  return nowMin >= start && nowMin <= end;
+}
+
 function renderFlags(item) {
   const flags = [];
+  const nowHkt = getHktMinutes();
+  if (item.happy_hour && isInTimeRange(item.happy_hour, nowHkt)) {
+    flags.push(`<span class="mini-flag happy-hour">🍸 ${state.lang === 'zh' ? '歡樂時光中' : 'HAPPY HOUR NOW'}</span>`);
+  } else if (item.hours && isInTimeRange(item.hours, nowHkt)) {
+    flags.push(`<span class="mini-flag open-now">● ${state.lang === 'zh' ? '營業中' : 'OPEN NOW'}</span>`);
+  }
   if (item.kid_friendly) flags.push(`<span class="mini-flag kid">${state.lang === 'zh' ? '親子' : 'Kid-Friendly'}</span>`);
   if (item.pet_friendly) flags.push(`<span class="mini-flag pet">${state.lang === 'zh' ? '寵物友善' : 'Pet-Friendly'}</span>`);
   if (item.indoor) flags.push(`<span class="mini-flag indoor">${state.lang === 'zh' ? '☂ 室內' : '☂ Rain-Safe'}</span>`);
@@ -593,7 +634,15 @@ function getFilteredEvents(limitToMonth = true) {
       if (dow !== 0 && dow !== 6) return false;
     }
     if (q) {
-      const hay = `${ev.title} ${ev.title_zh} ${ev.venue} ${ev.district} ${ev.blurb} ${ev.category}`.toLowerCase();
+      const tagWords = [
+        ev.is_free ? 'free $0' : '',
+        ev.gem ? 'gem hidden underground' : '',
+        ev.kid_friendly ? 'kid kids family children' : '',
+        ev.pet_friendly ? 'pet dog dogs' : '',
+        ev.indoor ? 'indoor rain rainy' : '',
+        ev.mtr || ''
+      ].join(' ');
+      const hay = `${ev.title} ${ev.title_zh} ${ev.venue} ${ev.district} ${ev.blurb} ${ev.our_take || ''} ${ev.category} ${tagWords}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -636,7 +685,16 @@ function getFilteredSpots() {
       return false;
     }
     if (q) {
-      const hay = `${sp.name} ${sp.name_zh} ${sp.cuisine} ${sp.district} ${sp.must_try}`.toLowerCase();
+      const tagWords = [
+        sp.under_100 ? 'cheap budget under 100' : '',
+        sp.late_night ? 'late night supper 宵夜' : '',
+        sp.date_spot ? 'date wine romantic' : '',
+        sp.solo_counter ? 'solo counter' : '',
+        sp.cash_only ? 'cash only' : '',
+        sp.pet_friendly ? 'pet dog patio' : '',
+        sp.mtr || ''
+      ].join(' ');
+      const hay = `${sp.name} ${sp.name_zh} ${sp.cuisine} ${sp.district} ${sp.must_try} ${sp.our_take || ''} ${tagWords}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -878,9 +936,53 @@ function renderList(events) {
   });
 }
 
-/* ---------- View 3: Free Leaflet Map ---------- */
+/* ---------- View 3: Free Leaflet Map + Neighborhood Pulse Fly-To ---------- */
+const PULSE_COORDS = {
+  'Central':          [22.2819, 114.1556],
+  'TST & Yau Ma Tei': [22.2980, 114.1722],
+  'Wan Chai':         [22.2775, 114.1731],
+  'Causeway Bay':     [22.2802, 114.1850],
+  'West Kowloon':     [22.3010, 114.1580],
+  'Sham Shui Po':     [22.3285, 114.1620],
+  'Kowloon East':     [22.3160, 114.2150],
+  'Lantau & Islands': [22.3190, 113.9420]
+};
+
+function renderMapPulse(events) {
+  const bar = document.getElementById('mapPulseBar');
+  if (!bar) return;
+  const counts = {};
+  events.forEach(e => { counts[e.district] = (counts[e.district] || 0) + 1; });
+  if (state.mapShowEats) {
+    getFilteredSpots().forEach(s => { counts[s.district] = (counts[s.district] || 0) + 1; });
+  }
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  bar.innerHTML = '';
+
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'pulse-chip';
+  resetBtn.innerHTML = `🗺 All HK <span class="pulse-cnt">${events.length}</span>`;
+  resetBtn.addEventListener('click', () => {
+    if (state.map) state.map.flyTo([22.295, 114.172], 12, { duration: 0.7 });
+  });
+  bar.appendChild(resetBtn);
+
+  sorted.forEach(([dist, cnt]) => {
+    if (!PULSE_COORDS[dist]) return;
+    const btn = document.createElement('button');
+    btn.className = 'pulse-chip';
+    btn.innerHTML = `${escapeHtml(dist)} <span class="pulse-cnt">${cnt}</span>`;
+    btn.addEventListener('click', () => {
+      if (state.map) state.map.flyTo(PULSE_COORDS[dist], 15, { duration: 0.8 });
+      showToast(`✈ Flying to ${dist} (${cnt} pins)`);
+    });
+    bar.appendChild(btn);
+  });
+}
+
 function renderMap(events) {
   if (typeof L === 'undefined') return;
+  renderMapPulse(events);
 
   if (!state.map) {
     state.map = L.map('hkMap').setView([22.295, 114.172], 12);
@@ -1207,9 +1309,10 @@ async function shareItem({ title, text, hash, buttonEl }) {
   }
   try {
     await navigator.clipboard.writeText(shareUrl);
+    showToast('✓ Link copied — ready to paste in WhatsApp!');
     if (buttonEl) {
       const orig = buttonEl.textContent;
-      buttonEl.textContent = '✓ Link Copied!';
+      buttonEl.textContent = '✓ Copied!';
       setTimeout(() => { buttonEl.textContent = orig; }, 1600);
     }
   } catch (_) {
@@ -1382,6 +1485,7 @@ function downloadIcs(ev) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+  showToast('📅 Downloaded .ICS calendar file!');
 }
 
 /* ---------- Utilities ---------- */

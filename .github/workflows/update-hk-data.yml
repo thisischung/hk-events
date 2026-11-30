@@ -4,6 +4,9 @@ on:
   schedule:
     # Runs daily at 06:00 HKT (22:00 UTC)
     - cron: '0 22 * * *'
+  push:
+    paths:
+      - 'data/curated.json'
   workflow_dispatch:
 
 permissions:

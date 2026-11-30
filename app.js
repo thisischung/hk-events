@@ -48,6 +48,7 @@ const I18N = {
     cat_art: 'Art & Culture',
     cat_nightlife: 'Nightlife',
     eat_all: 'All Spots',
+    eat_radar: '📌 My Radar',
     eat_trending: '🔥 Blowing Up',
     eat_new: 'Fresh This Month',
     eat_missed: 'You Might Have Missed',
@@ -84,6 +85,7 @@ const I18N = {
     cat_art: '藝術文化',
     cat_nightlife: '夜生活',
     eat_all: '全部餐廳',
+    eat_radar: '📌 我的口袋名單',
     eat_trending: '🔥 人氣爆紅',
     eat_new: '本月新開',
     eat_missed: '必試遺珠',
@@ -672,7 +674,9 @@ function getFilteredSpots() {
     if (window.HK_EXT && !window.HK_EXT.matchesMtr(sp.district)) return false;
     if (state.visitedOnly && !state.visitedIds.has(sp.id)) return false;
     if (state.savedOnly && !state.savedIds.has(sp.id)) return false;
-    if (state.eatsFilter === 'budget' || state.eatsFilter === 'under_100') {
+    if (state.eatsFilter === 'radar') {
+      if (!sp.radar && sp.source !== 'My Radar') return false;
+    } else if (state.eatsFilter === 'budget' || state.eatsFilter === 'under_100') {
       if (!sp.under_100 && sp.price_tier !== '$') return false;
     } else if (state.eatsFilter === 'late_night') {
       if (!sp.late_night) return false;
@@ -1099,6 +1103,7 @@ function buildSpotCard(sp) {
       ${stampHtml}
       <div class="eat-hero-badges">
         <span class="eat-type ${meta.cls}">${meta.short} ${meta.label}</span>
+        ${(sp.radar || sp.source === 'My Radar') ? `<span class="eat-type" style="background:var(--yellow);color:#111;">📌 MY RADAR</span>` : ''}
         <span class="eat-price">${escapeHtml(sp.price_tier)} · ${escapeHtml(sp.district)}</span>
       </div>
     </div>

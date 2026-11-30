@@ -1190,8 +1190,8 @@ html, body {
   animation: popIn 0.14s ease-out;
 }
 @keyframes popIn {
-  from { transform: scale(0.95); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
+  from { transform: scale(0.96); }
+  to   { transform: scale(1); }
 }
 
 .modal-top {

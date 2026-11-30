@@ -525,6 +525,18 @@ def fetch_rss_new_eats(month_key: str) -> list:
                 prev_imgs = re.findall(r'(?:data-src|src)="(https://[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"', prev_chunk, re.I)
                 prev_imgs = [u for u in prev_imgs if "gravatar" not in u and "logo" not in u.lower() and "team-sassy" not in u.lower()]
                 img_url = prev_imgs[-1] if prev_imgs else ""
+                if not img_url:
+                    c_low = f"{name} {subtitle}".lower()
+                    if "pizza" in c_low:
+                        img_url = "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80"
+                    elif "bagel" in c_low:
+                        img_url = "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"
+                    elif any(w in c_low for w in ("whisky", "bar", "cocktail", "rooftop", "aoao")):
+                        img_url = "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=900&q=80"
+                    elif any(w in c_low for w in ("cafe", "café", "coffee", "matcha")):
+                        img_url = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80"
+                    else:
+                        img_url = "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80"
 
                 ps = [clean_text(p) for p in re.findall(r"<p[^>]*>(.*?)</p>", next_chunk, re.S)]
                 ps = [p for p in ps if len(p) > 35 and not p.lower().startswith("read more")]

@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=21" />
+  <link rel="stylesheet" href="./styles.css?v=22" />
 </head>
 <body>
   <div class="page-shell">
@@ -59,13 +59,20 @@
       </svg>
 
       <div class="brand-lockup">
-        <h1 class="brand-title">HK POP!</h1>
-        <div class="brand-tagline">
-          <span data-i18n="tagline">HONG KONG EVENTS CALENDAR</span>
-          <span class="zh">香港玩樂指南</span>
+        <div class="brand-left">
+          <h1 class="brand-title">HK POP!</h1>
+          <div class="brand-tagline">
+            <span data-i18n="tagline">HONG KONG EVENTS CALENDAR</span>
+            <span class="zh">香港玩樂指南</span>
+          </div>
         </div>
-        <button class="comic-btn btn-lang" id="btnLangToggle" title="Switch English / 繁體中文">繁體</button>
-        <button class="comic-btn btn-lang" id="btnThemeToggle" title="Switch Classic Newsprint / Kowloon Neon">🌙 Neon</button>
+        <div class="brand-utils">
+          <button class="comic-btn btn-lang" id="btnLangToggle" title="Switch English / 繁體中文">繁體</button>
+          <button class="comic-btn btn-lang" id="btnThemeToggle" title="Switch Classic Newsprint / Kowloon Neon">🌙 Neon</button>
+          <button class="comic-btn btn-lang" id="btnSavedFilter" title="Show saved items">
+            <span data-i18n="tab_saved">Saved</span> <span class="saved-count" id="savedCount">0</span>
+          </button>
+        </div>
       </div>
 
       <div class="masthead-actions" role="tablist" aria-label="Calendar Views">
@@ -74,9 +81,6 @@
         <button class="comic-btn" data-view="map" id="btnViewMap" data-i18n="tab_map">HK Map</button>
         <button class="comic-btn btn-yellow" data-view="eats" id="btnViewEats" data-i18n="tab_eats">★ New Eats</button>
         <button class="comic-btn btn-red" id="btnSpinNight" data-i18n="btn_spin">⚡ Spin My Night</button>
-        <button class="comic-btn" id="btnSavedFilter" title="Show saved items">
-          <span data-i18n="tab_saved">Saved</span> <span class="saved-count" id="savedCount">0</span>
-        </button>
       </div>
     </header>
 
@@ -439,10 +443,10 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=21"></script>
-  <script src="./data/new-spots-fallback.js?v=21"></script>
-  <script src="./zine.js?v=21"></script>
-  <script src="./showdown.js?v=21"></script>
-  <script src="./app.js?v=21"></script>
+  <script src="./data/events-fallback.js?v=22"></script>
+  <script src="./data/new-spots-fallback.js?v=22"></script>
+  <script src="./zine.js?v=22"></script>
+  <script src="./showdown.js?v=22"></script>
+  <script src="./app.js?v=22"></script>
 </body>
 </html>

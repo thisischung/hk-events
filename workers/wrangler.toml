@@ -1,0 +1,3 @@
+name = "hk-pop-ask"
+main = "ask-hkpop-worker.js"
+compatibility_date = "2026-11-30"

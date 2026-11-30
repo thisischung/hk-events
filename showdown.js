@@ -497,21 +497,33 @@ window.HK_SHOWDOWN = {
       return s;
     };
 
-    const topEvents = [...events].map(e => ({ e, s: scoreEvent(e) })).sort((a, b) => b.s - a.s).slice(0, 2).map(x => x.e);
-    const topSpots = [...spots].map(sp => ({ sp, s: scoreSpot(sp) })).sort((a, b) => b.s - a.s).slice(0, 2).map(x => x.sp);
+    const topEvents = [...events].map(e => ({ e, s: scoreEvent(e) })).sort((a, b) => b.s - a.s).slice(0, 4).map(x => x.e);
+    const topSpots = [...spots].map(sp => ({ sp, s: scoreSpot(sp) })).sort((a, b) => b.s - a.s).slice(0, 4).map(x => x.sp);
+    const topSnacks = (window.HK_SNACKS || []).slice(0, 6).map(s => ({ name: s.name, where: s.where, price: s.price, district: s.district }));
 
     let aiSummary = '';
+    let aiMode = false;
     if (window.HK_ASK_API_URL) {
-      out.innerHTML = `<div class="result-caption">THINKING LIKE A HONG KONG INSIDER…</div>`;
+      out.innerHTML = `<div class="result-caption">⚡ ASKING HK POP! LIVE AI CONCIERGE…</div>`;
       try {
         const res = await fetch(window.HK_ASK_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: q, context: { events: topEvents, spots: topSpots } })
+          body: JSON.stringify({
+            query: q,
+            context: {
+              events: topEvents.map(e => ({ title: e.title, date: e.date, venue: e.venue, district: e.district, price: e.price, take: e.our_take || e.blurb })),
+              spots: topSpots.map(s => ({ name: s.name, district: s.district, cuisine: s.cuisine, price: s.price_tier, must_try: s.must_try })),
+              snacks: topSnacks
+            }
+          })
         });
         if (res.ok) {
           const data = await res.json();
-          aiSummary = data.reply || '';
+          if (data.reply) {
+            aiSummary = data.reply;
+            aiMode = true;
+          }
         }
       } catch (_) {}
     }
@@ -529,9 +541,9 @@ window.HK_SHOWDOWN = {
     }
 
     out.innerHTML = `
-      <div class="insider-bubble"><span class="insider-label">HK POP! CONCIERGE</span>${esc(aiSummary)}</div>
+      <div class="insider-bubble"><span class="insider-label">${aiMode ? '⚡ HK POP! LIVE AI CONCIERGE' : 'HK POP! CONCIERGE'}</span>${esc(aiSummary)}</div>
       <div class="day-list-stack">
-        ${topSpots.map(sp => `
+        ${topSpots.slice(0, 2).map(sp => `
           <button class="day-list-item" data-ask-spot="${esc(sp.id)}">
             <div>
               <div style="font-weight:700;font-size:14px;">🍽 ${esc(sp.name)}</div>
@@ -540,7 +552,7 @@ window.HK_SHOWDOWN = {
             <span class="day-list-pill">EAT →</span>
           </button>
         `).join('')}
-        ${topEvents.map(ev => `
+        ${topEvents.slice(0, 2).map(ev => `
           <button class="day-list-item" data-ask-ev="${esc(ev.id)}">
             <div>
               <div style="font-weight:700;font-size:14px;">⚡ ${esc(ev.title)}</div>

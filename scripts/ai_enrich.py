@@ -27,30 +27,43 @@ CTX = ssl.create_default_context()
 
 API_KEY = (os.environ.get("AI_API_KEY") or "").strip()
 BASE_URL = (os.environ.get("AI_BASE_URL") or "https://inference-api.nousresearch.com/v1").strip().rstrip("/")
-MODEL = (os.environ.get("AI_MODEL") or "Hermes-4-70B").strip()
+MODEL = (os.environ.get("AI_MODEL") or "Hermes-4.3-36B").strip()
 
 
 def call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 900) -> str:
-    payload = {
-        "model": MODEL,
-        "temperature": 0.55,
-        "max_tokens": max_tokens,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-    }
-    req = urllib.request.Request(
-        f"{BASE_URL}/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=45, context=CTX) as r:
-        res = json.loads(r.read().decode("utf-8"))
-    return res["choices"][0]["message"]["content"].strip()
+    import urllib.error
+    candidates = [MODEL] + [m for m in ("Hermes-4.3-36B", "google/gemini-2.5-flash", "Hermes-4-70B") if m != MODEL]
+    last_err = None
+    for model_name in candidates:
+        payload = {
+            "model": model_name,
+            "temperature": 0.55,
+            "max_tokens": max_tokens,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        req = urllib.request.Request(
+            f"{BASE_URL}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json",
+                "User-Agent": "HK-POP-Enricher/1.0",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45, context=CTX) as r:
+                res = json.loads(r.read().decode("utf-8"))
+            return res["choices"][0]["message"]["content"].strip()
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="ignore")[:220]
+            last_err = f"HTTP {e.code} ({model_name}): {body}"
+            if e.code == 404:
+                continue
+            raise RuntimeError(last_err)
+    raise RuntimeError(last_err or "All models failed")
 
 
 def extract_json_block(text: str):

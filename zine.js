@@ -253,6 +253,85 @@ window.HK_EXT = {
     modal.classList.add('open');
   },
 
+  /* ---- 7. 3-Stop Neighborhood Food Crawl Builder ---- */
+  crawlArea: 'Central',
+  currentCrawl: null,
+
+  openFoodCrawl(spots, lang, jumpSpotFn) {
+    const modal = document.getElementById('crawlModal');
+    if (!modal) return;
+    this.buildCrawl(this.crawlArea, spots, lang, jumpSpotFn);
+    modal.classList.add('open');
+  },
+
+  buildCrawl(areaKey, spots, lang, jumpSpotFn) {
+    this.crawlArea = areaKey;
+    const panelsEl = document.getElementById('crawlPanels');
+    const summaryEl = document.getElementById('crawlSummary');
+    if (!panelsEl) return;
+
+    const areaDistricts = {
+      'Central': ['Central'],
+      'Wan Chai & CWB': ['Wan Chai', 'Causeway Bay'],
+      'Kowloon': ['TST & Yau Ma Tei', 'West Kowloon'],
+      'Sham Shui Po': ['Sham Shui Po']
+    };
+    const allowed = areaDistricts[areaKey] || ['Central'];
+    const pool = spots.filter(s => allowed.includes(s.district));
+    const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+
+    const warmups = pool.filter(s => s.type === 'cafe' || s.under_100);
+    const s1 = pick(warmups.length ? warmups : pool);
+    const mains = pool.filter(s => s.type === 'dining' && (!s1 || s.id !== s1.id));
+    const s2 = pick(mains.length ? mains : pool.filter(s => !s1 || s.id !== s1.id));
+    const caps = pool.filter(s => (s.type === 'bar' || s.type === 'cafe') && (!s1 || s.id !== s1.id) && (!s2 || s.id !== s2.id));
+    const s3 = pick(caps.length ? caps : pool.filter(s => (!s1 || s.id !== s1.id) && (!s2 || s.id !== s2.id)));
+
+    const stops = [s1, s2, s3].filter(Boolean);
+    this.currentCrawl = { areaKey, stops };
+
+    let totalKm = 0;
+    for (let i = 0; i < stops.length - 1; i++) {
+      const d = this.distanceKm(stops[i].lat, stops[i].lng, stops[i + 1].lat, stops[i + 1].lng);
+      if (d !== null) totalKm += d;
+    }
+    const walkMin = Math.max(5, Math.round(totalKm * 13));
+    if (summaryEl) {
+      summaryEl.textContent = `${areaKey.toUpperCase()} · ${stops.length} STOPS · ~${totalKm.toFixed(1)} KM (${walkMin} MIN WALK)`;
+    }
+
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const labels = [
+      { head: lang === 'zh' ? '01 · 頭盤小食' : '01 · WARM-UP', cls: 'halftone-yellow' },
+      { head: lang === 'zh' ? '02 · 主打必食' : '02 · MAIN EVENT', cls: 'halftone-red' },
+      { head: lang === 'zh' ? '03 · 甜品 / 飲番杯' : '03 · SWEET / NIGHTCAP', cls: 'halftone-cyan' }
+    ];
+
+    panelsEl.innerHTML = '';
+    stops.forEach((sp, idx) => {
+      const lb = labels[idx] || labels[0];
+      const card = document.createElement('div');
+      card.className = 'strip-panel';
+      card.style.cursor = 'pointer';
+      card.innerHTML = `
+        <div class="strip-panel-head ${lb.cls}">
+          <span>${lb.head}</span>
+          <span style="font-size:12px;font-family:var(--font-mono);">${esc(sp.price_tier)}</span>
+        </div>
+        <div class="strip-panel-body">
+          <div class="strip-panel-title">${esc(lang === 'zh' && sp.name_zh ? sp.name_zh : sp.name)}</div>
+          <div class="strip-panel-meta">${esc(sp.district)} · ${esc(sp.mtr)}</div>
+          <div class="strip-panel-note"><strong>Order:</strong> ${esc(sp.must_try)}</div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        document.getElementById('crawlModal')?.classList.remove('open');
+        jumpSpotFn(sp.id);
+      });
+      panelsEl.appendChild(card);
+    });
+  },
+
   /* ---- 6. Community Hidden Gem Submitter ($0 via GitHub Issue) ---- */
   submitGemForm(form) {
     const kind = form.gemKind.value;

@@ -475,88 +475,96 @@ def fetch_hkclubbing_hk(start_date: str, end_date: str) -> list:
 
 def fetch_rss_new_eats(month_key: str) -> list:
     """
-    Parse real individual Hong Kong restaurants from Sassy HK's live
-    'Best New Restaurants' page into:
+    Parse real individual Hong Kong restaurants & bars from Sassy HK's live
+    'Best New Restaurants' and 'Best New Bars' pages into:
       - section='new'    (Fresh This Month)
       - section='missed' (In Case You Missed Them)
     """
-    url = "https://www.sassyhongkong.com/eat-drink-best-new-restaurants-hong-kong/"
+    pages = [
+        ("dining", "https://www.sassyhongkong.com/eat-drink-best-new-restaurants-hong-kong/"),
+        ("bar",    "https://www.sassyhongkong.com/eat-drink-best-new-bars-happy-hour-hong-kong/"),
+    ]
     spots = []
-    skip_chains = ("dairy queen", "mcdonald", "starbucks")
+    seen_slugs = set()
+    skip_chains = ("dairy queen", "mcdonald", "starbucks", "silk.")
 
-    try:
-        req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
-            body = r.read().decode("utf-8", errors="ignore")
+    for page_kind, url in pages:
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
+                body = r.read().decode("utf-8", errors="ignore")
 
-        chunks = re.split(r"(<h[23][^>]*>.*?</h[23]>)", body, flags=re.S)
-        current_section = "new"
+            chunks = re.split(r"(<h[23][^>]*>.*?</h[23]>)", body, flags=re.S)
+            current_section = "new"
 
-        for i in range(1, len(chunks), 2):
-            heading = clean_text(chunks[i])
-            if not heading:
-                continue
-            if any(stop in heading.lower() for stop in ("all you need to know", "straight to your inbox", "trending", "things to do in hong kong")):
-                break
-            if "in case you missed" in heading.lower():
-                current_section = "missed"
-                continue
-            if " — " not in heading and " – " not in heading:
-                continue
+            for i in range(1, len(chunks), 2):
+                heading = clean_text(chunks[i])
+                if not heading:
+                    continue
+                if any(stop in heading.lower() for stop in ("all you need to know", "straight to your inbox", "trending", "things to do in hong kong")):
+                    break
+                if "in case you missed" in heading.lower():
+                    current_section = "missed"
+                    continue
+                if " — " not in heading and " – " not in heading:
+                    continue
 
-            parts = re.split(r"\s+[—–]\s+", heading, maxsplit=1)
-            name = parts[0].strip()
-            subtitle = parts[1].strip() if len(parts) > 1 else ""
-            if any(bad in name.lower() for bad in skip_chains):
-                continue
+                parts = re.split(r"\s+[—–]\s+", heading, maxsplit=1)
+                name = parts[0].strip()
+                subtitle = parts[1].strip() if len(parts) > 1 else ""
+                if any(bad in name.lower() for bad in skip_chains):
+                    continue
 
-            # Image sits immediately BEFORE the heading in Sassy's layout
-            prev_chunk = chunks[i - 1] if i > 0 else ""
-            next_chunk = chunks[i + 1] if i + 1 < len(chunks) else ""
-            prev_imgs = re.findall(r'(?:data-src|src)="(https://[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"', prev_chunk, re.I)
-            prev_imgs = [u for u in prev_imgs if "gravatar" not in u and "logo" not in u.lower() and "team-sassy" not in u.lower()]
-            img_url = prev_imgs[-1] if prev_imgs else ""
+                slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:32]
+                if not slug or slug in seen_slugs or "bar-camillo" in slug:
+                    continue
+                seen_slugs.add(slug)
 
-            ps = [clean_text(p) for p in re.findall(r"<p[^>]*>(.*?)</p>", next_chunk, re.S)]
-            ps = [p for p in ps if len(p) > 35 and not p.lower().startswith("read more")]
-            blurb = ps[0] if ps else subtitle
-            if len(blurb) > 155:
-                blurb = blurb[:152].rsplit(" ", 1)[0] + "…"
+                prev_chunk = chunks[i - 1] if i > 0 else ""
+                next_chunk = chunks[i + 1] if i + 1 < len(chunks) else ""
+                prev_imgs = re.findall(r'(?:data-src|src)="(https://[^"]+\.(?:jpg|jpeg|png|webp)[^"]*)"', prev_chunk, re.I)
+                prev_imgs = [u for u in prev_imgs if "gravatar" not in u and "logo" not in u.lower() and "team-sassy" not in u.lower()]
+                img_url = prev_imgs[-1] if prev_imgs else ""
 
-            combined = f"{name} {subtitle} {blurb}".lower()
-            if any(k in combined for k in ("bar", "pub", "cocktail", "wine", "rooftop")):
-                spot_type = "bar"
-            elif any(k in combined for k in ("café", "cafe", "coffee", "bagel", "bakery", "dough", "tofufa", "tea")):
-                spot_type = "cafe"
-            else:
-                spot_type = "dining"
+                ps = [clean_text(p) for p in re.findall(r"<p[^>]*>(.*?)</p>", next_chunk, re.S)]
+                ps = [p for p in ps if len(p) > 35 and not p.lower().startswith("read more")]
+                blurb = ps[0] if ps else subtitle
+                if len(blurb) > 155:
+                    blurb = blurb[:152].rsplit(" ", 1)[0] + "…"
 
-            district = infer_district(f"{name} {subtitle} {blurb}")
-            lat, lng, mtr = DISTRICT_GEO[district]
-            slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:32]
-            price_tier = "$" if any(k in combined for k in ("bagel", "tofufa", "basehall", "café", "cafe")) else ("$$$" if any(k in combined for k in ("rosewood", "omakase", "dining room", "peak")) else "$$")
+                combined = f"{name} {subtitle} {blurb}".lower()
+                if page_kind == "bar" or any(k in combined for k in ("bar", "pub", "cocktail", "wine", "rooftop", "whisky", "martini", "aperitivo")):
+                    spot_type = "bar"
+                elif any(k in combined for k in ("café", "cafe", "coffee", "bagel", "bakery", "dough", "tofufa", "tea", "matcha")):
+                    spot_type = "cafe"
+                else:
+                    spot_type = "dining"
 
-            spots.append({
-                "id": f"sassy-{slug}",
-                "month": month_key,
-                "section": current_section,
-                "name": name,
-                "name_zh": f"{district} 新開推介" if current_section == "new" else f"{district} 必試遺珠",
-                "type": spot_type,
-                "cuisine": subtitle[:48] if subtitle else "Hong Kong Dining",
-                "price_tier": price_tier,
-                "district": district,
-                "mtr": mtr,
-                "must_try": blurb,
-                "gem": current_section == "missed" or any(k in combined for k in ("hidden", "cult", "nagoya", "sai ying pun", "sheung wan", "guizhou")),
-                "source": "Sassy HK",
-                "image": img_url,
-                "lat": lat,
-                "lng": lng,
-                "url": url
-            })
-    except Exception as e:
-        print(f"[WARN] Sassy New Restaurants parse failed: {e}")
+                district = infer_district(f"{name} {subtitle} {blurb}")
+                lat, lng, mtr = DISTRICT_GEO[district]
+                price_tier = "$" if any(k in combined for k in ("bagel", "tofufa", "basehall", "café", "cafe", "matcha")) else ("$$$" if any(k in combined for k in ("rosewood", "mandarin", "ozone", "omakase", "dining room", "peak", "whisky")) else "$$")
+
+                spots.append({
+                    "id": f"sassy-{slug}",
+                    "month": month_key,
+                    "section": current_section,
+                    "name": name,
+                    "name_zh": f"{district} 新開推介" if current_section == "new" else f"{district} 必試遺珠",
+                    "type": spot_type,
+                    "cuisine": subtitle[:48] if subtitle else "Hong Kong Dining",
+                    "price_tier": price_tier,
+                    "district": district,
+                    "mtr": mtr,
+                    "must_try": blurb,
+                    "gem": current_section == "missed" or any(k in combined for k in ("hidden", "cult", "nagoya", "sai ying pun", "sheung wan", "guizhou", "dead poets", "mercury")),
+                    "source": "Sassy HK",
+                    "image": img_url,
+                    "lat": round(lat + (hash(name) % 15 - 7) * 0.0005, 5),
+                    "lng": round(lng + (hash(district) % 15 - 7) * 0.0005, 5),
+                    "url": url
+                })
+        except Exception as e:
+            print(f"[WARN] Sassy {page_kind} parse failed: {e}")
     return spots
 
 
@@ -629,6 +637,15 @@ def main():
                 item["booking"] = "Book Ahead"
             elif is_spot or item.get("is_free"):
                 item["booking"] = "Walk-In OK"
+        if is_spot:
+            if "under_100" not in item:
+                item["under_100"] = item.get("price_tier") == "$" or any(w in txt for w in ("bagel", "tofufa", "noodle", "dim sum", "dai pai dong", "toast", "focaccia", "tea"))
+            if "late_night" not in item:
+                item["late_night"] = item.get("type") == "bar" or any(w in txt for w in ("3am", "late-night", "yakitori", "dai pai dong", "pub", "hotpot", "supper", "whisky", "cocktail"))
+            if "solo_counter" not in item:
+                item["solo_counter"] = any(w in txt for w in ("counter", "noodle", "bagel", "tofufa", "coffee", "cafe", "café", "sushi", "basehall", "bar", "toast", "matcha"))
+            if "date_spot" not in item:
+                item["date_spot"] = item.get("type") == "bar" or any(w in txt for w in ("wine", "bistro", "rooftop", "pizza", "italian", "cocktail", "whisky", "dining room", "aperitivo"))
         return item
 
     # Merge curated (priority) + live scraped events, deduping by normalized title + date

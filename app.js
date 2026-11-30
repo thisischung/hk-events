@@ -49,6 +49,10 @@ const I18N = {
     eat_trending: '🔥 Blowing Up',
     eat_new: 'Fresh This Month',
     eat_missed: 'You Might Have Missed',
+    eat_late: '🍜 Late-Night',
+    eat_under100: '💸 Under $100',
+    eat_date: '🍷 Date & Wine',
+    eat_solo: '🔥 Solo Counter',
     eat_dining: 'Dining',
     eat_cafe: 'Cafés & Bakeries',
     eat_bar: 'Bars',
@@ -81,6 +85,10 @@ const I18N = {
     eat_trending: '🔥 人氣爆紅',
     eat_new: '本月新開',
     eat_missed: '必試遺珠',
+    eat_late: '🍜 宵夜推介',
+    eat_under100: '💸 $100以下',
+    eat_date: '🍷 拍拖微醺',
+    eat_solo: '🔥 獨食吧檯',
     eat_dining: '餐廳',
     eat_cafe: '咖啡烘焙',
     eat_bar: '酒吧',
@@ -611,8 +619,14 @@ function getFilteredSpots() {
     if (window.HK_EXT && !window.HK_EXT.matchesMtr(sp.district)) return false;
     if (state.visitedOnly && !state.visitedIds.has(sp.id)) return false;
     if (state.savedOnly && !state.savedIds.has(sp.id)) return false;
-    if (state.eatsFilter === 'budget') {
-      if (sp.price_tier === '$$$') return false;
+    if (state.eatsFilter === 'budget' || state.eatsFilter === 'under_100') {
+      if (!sp.under_100 && sp.price_tier !== '$') return false;
+    } else if (state.eatsFilter === 'late_night') {
+      if (!sp.late_night) return false;
+    } else if (state.eatsFilter === 'date_spot') {
+      if (!sp.date_spot) return false;
+    } else if (state.eatsFilter === 'solo_counter') {
+      if (!sp.solo_counter) return false;
     } else if (state.eatsFilter === 'trending' || state.eatsFilter === 'new' || state.eatsFilter === 'missed') {
       const sec = sp.section || 'new';
       if (sec !== state.eatsFilter) return false;
@@ -1621,6 +1635,40 @@ document.getElementById('submitGemModal')?.addEventListener('click', e => {
 document.getElementById('submitGemForm')?.addEventListener('submit', e => {
   e.preventDefault();
   window.HK_EXT?.submitGemForm(e.currentTarget);
+});
+
+// Wire 3-Stop Neighborhood Food Crawl
+document.getElementById('btnOpenCrawl')?.addEventListener('click', () => {
+  window.HK_EXT?.openFoodCrawl(state.spots, state.lang, jumpToSpot);
+});
+document.getElementById('crawlClose')?.addEventListener('click', () => {
+  document.getElementById('crawlModal')?.classList.remove('open');
+});
+document.getElementById('crawlModal')?.addEventListener('click', e => {
+  if (e.target.id === 'crawlModal') e.currentTarget.classList.remove('open');
+});
+document.querySelectorAll('#crawlAreas .cat-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#crawlAreas .cat-pill').forEach(b => b.classList.toggle('active', b === btn));
+    window.HK_EXT?.buildCrawl(btn.dataset.area, state.spots, state.lang, jumpToSpot);
+  });
+});
+document.getElementById('btnShuffleCrawl')?.addEventListener('click', () => {
+  window.HK_EXT?.buildCrawl(window.HK_EXT.crawlArea, state.spots, state.lang, jumpToSpot);
+});
+document.getElementById('btnShareCrawl')?.addEventListener('click', e => {
+  const c = window.HK_EXT?.currentCrawl;
+  if (!c) return;
+  const lines = [
+    `🍜 HK POP! ${c.areaKey} 3-Stop Food Crawl:`,
+    ...c.stops.map((sp, i) => `${i + 1}) ${sp.name} (${sp.price_tier}) — ${sp.must_try.slice(0, 75)}`)
+  ].join('\n');
+  shareItem({
+    title: `HK POP! — ${c.areaKey} 3-Stop Food Crawl`,
+    text: lines,
+    hash: c.stops[0] ? `#spot=${c.stops[0].id}` : '',
+    buttonEl: e.currentTarget
+  });
 });
 
 // Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months)

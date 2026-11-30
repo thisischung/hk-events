@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=19" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
 </head>
 <body>
   <div class="page-shell">
@@ -76,10 +76,13 @@
           <button class="cat-pill" data-eats="trending"><span class="cat-swatch cat-edm"></span><span data-i18n="eat_trending">🔥 Blowing Up</span></button>
           <button class="cat-pill" data-eats="new"><span class="cat-swatch eat-dining"></span><span data-i18n="eat_new">Fresh This Month</span></button>
           <button class="cat-pill" data-eats="missed"><span class="cat-swatch cat-art"></span><span data-i18n="eat_missed">You Might Have Missed</span></button>
+          <button class="cat-pill" data-eats="late_night" data-i18n="eat_late">🍜 Late-Night</button>
+          <button class="cat-pill" data-eats="under_100" data-i18n="eat_under100">💸 Under $100</button>
+          <button class="cat-pill" data-eats="date_spot" data-i18n="eat_date">🍷 Date &amp; Wine</button>
+          <button class="cat-pill" data-eats="solo_counter" data-i18n="eat_solo">🔥 Solo Counter</button>
           <button class="cat-pill" data-eats="dining" data-i18n="eat_dining">Dining</button>
           <button class="cat-pill" data-eats="cafe" data-i18n="eat_cafe">Cafés &amp; Bakeries</button>
           <button class="cat-pill" data-eats="bar" data-i18n="eat_bar">Bars</button>
-          <button class="cat-pill" data-eats="budget"><span class="cat-swatch eat-budget"></span><span data-i18n="eat_budget">Budget ($–$$)</span></button>
         </div>
 
         <div class="mobile-filter-bar">
@@ -197,7 +200,10 @@
           <span class="stamp-card-title" data-i18n="stamp_title">★ HK FOODIE STAMP CARD</span>
           <span class="stamp-card-progress" id="stampProgress">0 / 0 TRIED THIS MONTH</span>
         </div>
-        <button class="toggle-chip" id="btnVisitedOnly" aria-pressed="false" data-i18n="flt_visited">✓ Been There Only</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="comic-btn btn-red" id="btnOpenCrawl" style="padding:6px 11px;font-size:12px;">🍜 3-Stop Food Crawl</button>
+          <button class="toggle-chip" id="btnVisitedOnly" aria-pressed="false" data-i18n="flt_visited">✓ Been There Only</button>
+        </div>
       </div>
 
       <div id="eatsTrendingSection" class="eats-trending-wrap">
@@ -309,6 +315,30 @@
     </div>
   </div>
 
+  <!-- 3-STOP NEIGHBORHOOD FOOD CRAWL MODAL -->
+  <div class="modal-backdrop" id="crawlModal" role="dialog" aria-modal="true" aria-label="Hong Kong 3-Stop Food Crawl">
+    <div class="modal-card spin-modal-card">
+      <div class="modal-top halftone-yellow">
+        <div class="modal-cat">🍜 THE 852 3-STOP FOOD CRAWL</div>
+        <button class="modal-close" id="crawlClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="spin-vibes" id="crawlAreas">
+          <button class="cat-pill active" data-area="Central">Central &amp; Sheung Wan</button>
+          <button class="cat-pill" data-area="Wan Chai & CWB">Wan Chai &amp; CWB</button>
+          <button class="cat-pill" data-area="Kowloon">TST &amp; WestK</button>
+          <button class="cat-pill" data-area="Sham Shui Po">Sham Shui Po</button>
+        </div>
+        <div class="result-caption" id="crawlSummary" style="margin-bottom:12px;text-align:center;"></div>
+        <div class="comic-strip-3" id="crawlPanels"></div>
+        <div class="modal-actions" style="margin-top:14px;">
+          <button class="comic-btn btn-yellow" id="btnShuffleCrawl">↻ Shuffle Stops</button>
+          <button class="comic-btn btn-cyan" id="btnShareCrawl">Share Crawl to WhatsApp ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- SUNDAY COMIC EDITION ZINE MODAL -->
   <div class="modal-backdrop" id="zineModal" role="dialog" aria-modal="true" aria-label="Sunday Comic Edition">
     <div class="modal-card zine-modal-card">
@@ -361,9 +391,9 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=19"></script>
-  <script src="./data/new-spots-fallback.js?v=19"></script>
-  <script src="./zine.js?v=19"></script>
-  <script src="./app.js?v=19"></script>
+  <script src="./data/events-fallback.js?v=20"></script>
+  <script src="./data/new-spots-fallback.js?v=20"></script>
+  <script src="./zine.js?v=20"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>

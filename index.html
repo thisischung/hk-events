@@ -3,12 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HK POP! — Hong Kong Interactive Events Calendar</title>
+  <title>HK POP! — Hong Kong Interactive Events &amp; New Eats Calendar</title>
+  <meta name="description" content="Concerts, underground DJs, hidden gems &amp; the spots blowing up in Hong Kong right now. Updated daily." />
+  <meta name="theme-color" content="#FFD400" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HK POP!" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-512.png" />
+
+  <!-- WhatsApp / iMessage / Social Rich Share Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thisischung.github.io/hk-events/" />
+  <meta property="og:title" content="HK POP! — Hong Kong Events, Underground DJs &amp; New Eats" />
+  <meta property="og:description" content="Concerts, underground DJs, hidden gems &amp; the spots blowing up in Hong Kong right now. Updated daily." />
+  <meta property="og:image" content="https://thisischung.github.io/hk-events/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HK POP! — Hong Kong Events &amp; New Eats" />
+  <meta name="twitter:description" content="Concerts, underground DJs, hidden gems &amp; the spots blowing up in Hong Kong right now." />
+  <meta name="twitter:image" content="https://thisischung.github.io/hk-events/assets/og-card.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
   <div class="page-shell">
@@ -103,7 +125,10 @@
         <button class="toggle-chip" id="btnQuickTonight" aria-pressed="false">⚡ Tonight</button>
         <button class="toggle-chip" id="btnQuickWeekend" aria-pressed="false">★ This Weekend</button>
       </div>
-      <div class="result-caption" id="resultCaption">Loading events...</div>
+      <div class="nav-right-group">
+        <button class="weather-pill hidden" id="hkWeatherPill" title="Live Hong Kong Observatory weather — click for Rain-Safe indoor picks"></button>
+        <div class="result-caption" id="resultCaption">Loading events...</div>
+      </div>
     </div>
 
     <!-- VIEW 1: CALENDAR GRID (Month Grid + Day Ribbon Switcher) -->
@@ -202,8 +227,8 @@
     </div>
 
     <footer class="site-footer">
-      <span><strong>HK POP!</strong> · 100% Free Static Stack (HTML + JSON + OpenStreetMap)</span>
-      <span>Tip: Click any event to save it or download an <strong>.ICS</strong> calendar file.</span>
+      <span><strong>HK POP!</strong> · <span id="footerSync">Live Hong Kong Calendar &amp; New Eats</span></span>
+      <span>Shortcuts: <strong>/</strong> Search · <strong>S</strong> Spin My Night · <strong>←/→</strong> Months</span>
     </footer>
   </div>
 
@@ -243,6 +268,7 @@
           <button class="comic-btn btn-yellow" id="btnModalSave">★ Save Event</button>
           <button class="comic-btn" id="btnModalVisited">✓ Been There</button>
           <button class="comic-btn btn-cyan" id="btnModalIcs">+ Calendar (.ics)</button>
+          <button class="comic-btn" id="btnModalPoster">📸 Poster</button>
           <button class="comic-btn" id="btnModalShare">Share ↗</button>
           <a class="comic-btn btn-red" id="btnModalLink" href="#" target="_blank" rel="noopener noreferrer">Official Info ↗</a>
         </div>
@@ -268,6 +294,7 @@
         <div class="comic-strip-3" id="spinPanels"></div>
         <div class="modal-actions" style="margin-top:14px;">
           <button class="comic-btn btn-yellow" id="btnRespin">↻ Re-Spin Plan</button>
+          <button class="comic-btn" id="btnSpinPoster">📸 Download Poster</button>
           <button class="comic-btn btn-cyan" id="btnSharePlan">Share Plan to WhatsApp ↗</button>
         </div>
       </div>
@@ -275,8 +302,8 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=16"></script>
-  <script src="./data/new-spots-fallback.js?v=16"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./data/events-fallback.js?v=17"></script>
+  <script src="./data/new-spots-fallback.js?v=17"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

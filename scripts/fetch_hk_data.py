@@ -658,6 +658,15 @@ def main():
     (DATA_DIR / "new-spots.json").write_text(json.dumps(merged_spots, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (DATA_DIR / "new-spots-fallback.js").write_text("window.HK_SPOTS_FALLBACK = " + json.dumps(merged_spots, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
 
+    # Write lightweight sync metadata for live freshness badge
+    hkt_now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%b %d · %H:%M HKT")
+    meta_obj = {
+        "updated_hkt": hkt_now,
+        "events_count": len(merged_events),
+        "spots_count": len(merged_spots)
+    }
+    (DATA_DIR / "meta.json").write_text(json.dumps(meta_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     # Log live HK viral food radar snapshot to data/trend-history.json
     viral_hits = scan_hk_viral_mentions()
     trend_path = DATA_DIR / "trend-history.json"

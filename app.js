@@ -224,6 +224,267 @@ async function loadEvents() {
   applyLang();
   render();
   handleDeepLink();
+  loadLiveHkWeather();
+  loadSyncMeta();
+}
+
+/* ---------- Live Hong Kong Observatory Weather Widget ($0, No API Key) ---------- */
+async function loadLiveHkWeather() {
+  const pill = document.getElementById('hkWeatherPill');
+  if (!pill) return;
+  try {
+    const res = await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=en');
+    if (!res.ok) return;
+    const data = await res.json();
+    const temps = data?.temperature?.data || [];
+    const hko = temps.find(t => /observatory/i.test(t.place)) || temps[0];
+    const tempVal = hko ? `${hko.value}°C` : '';
+    const iconCode = Array.isArray(data.icon) ? data.icon[0] : null;
+    const warnings = data.warningMessage || [];
+    const isRain = (iconCode >= 62 && iconCode <= 65) || warnings.some(w => /rain|typhoon|storm/i.test(w));
+
+    pill.classList.remove('hidden');
+    pill.classList.toggle('is-rain', isRain);
+    pill.textContent = isRain
+      ? `☂ HK ${tempVal} · RAINING (TAP FOR INDOOR)`
+      : `☀ HK NOW ${tempVal} · CLEAR`;
+
+    pill.addEventListener('click', () => {
+      state.indoorOnly = !state.indoorOnly;
+      els.btnIndoorOnly.classList.toggle('active', state.indoorOnly);
+      els.btnIndoorOnly.setAttribute('aria-pressed', String(state.indoorOnly));
+      render();
+    });
+  } catch (_) {
+    // Graceful no-op if offline
+  }
+}
+
+async function loadSyncMeta() {
+  const el = document.getElementById('footerSync');
+  if (!el) return;
+  try {
+    const res = await fetch('./data/meta.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const m = await res.json();
+    el.textContent = `Synced ${m.updated_hkt} · ${m.events_count} HK Events · ${m.spots_count} Spots`;
+  } catch (_) {}
+}
+
+/* ---------- Roy Lichtenstein 1080x1350 Shareable Poster PNG Generator ---------- */
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+  const words = String(text || '').split(/\s+/);
+  let line = '';
+  let lines = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y + lines * lineHeight);
+      lines++;
+      if (lines >= maxLines) return y + lines * lineHeight;
+      line = words[i];
+    } else {
+      line = test;
+    }
+  }
+  if (line && lines < maxLines) {
+    ctx.fillText(line, x, y + lines * lineHeight);
+    lines++;
+  }
+  return y + lines * lineHeight;
+}
+
+function drawHalftoneBg(ctx, w, h, bgColor, dotColor) {
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = dotColor;
+  for (let y = 10; y < h; y += 18) {
+    for (let x = 10; x < w; x += 18) {
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function downloadCanvasPng(canvas, filename) {
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'HK POP!' });
+        return;
+      } catch (_) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
+function generateEventPoster(ev) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  const meta = CATEGORY_META[ev.category] || CATEGORY_META.art;
+
+  drawHalftoneBg(ctx, 1080, 1350, '#FFD400', 'rgba(230,36,41,0.22)');
+
+  // Outer comic border
+  ctx.lineWidth = 20;
+  ctx.strokeStyle = '#111111';
+  ctx.strokeRect(10, 10, 1060, 1330);
+
+  // Category header bar
+  ctx.fillStyle = meta.color;
+  ctx.fillRect(54, 58, 972, 104);
+  ctx.lineWidth = 7;
+  ctx.strokeRect(54, 58, 972, 104);
+  ctx.fillStyle = meta.text;
+  ctx.font = 'bold 54px Bangers, Impact, sans-serif';
+  ctx.fillText(`${meta.short}  ${meta.label.toUpperCase()}  ·  HONG KONG`, 86, 128);
+
+  // Main white panel
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(68, 206, 972, 920);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(54, 192, 972, 920);
+  ctx.lineWidth = 7;
+  ctx.strokeRect(54, 192, 972, 920);
+
+  // Event title
+  ctx.fillStyle = '#111111';
+  ctx.font = 'bold 64px "Space Grotesk", -apple-system, sans-serif';
+  let curY = wrapCanvasText(ctx, ev.title, 96, 290, 888, 76, 3);
+
+  // Chinese subtitle
+  if (ev.title_zh) {
+    ctx.fillStyle = '#555555';
+    ctx.font = '600 34px "Space Grotesk", -apple-system, sans-serif';
+    ctx.fillText(ev.title_zh, 96, curY + 26);
+    curY += 66;
+  }
+
+  // Details block
+  ctx.fillStyle = '#FBF5E6';
+  ctx.fillRect(96, curY + 18, 888, 220);
+  ctx.lineWidth = 5;
+  ctx.strokeRect(96, curY + 18, 888, 220);
+  ctx.fillStyle = '#111111';
+  ctx.font = '700 32px "IBM Plex Mono", monospace';
+  ctx.fillText(`DATE : ${formatPrettyDate(ev.date)} · ${ev.time}`, 126, curY + 76);
+  ctx.fillText(`SPOT : ${ev.venue} (${ev.district})`, 126, curY + 130);
+  ctx.fillText(`MTR  : ${ev.mtr}`, 126, curY + 184);
+  ctx.fillStyle = '#E62429';
+  ctx.fillText(`PRICE: ${ev.is_free ? 'FREE ADMISSION!' : ev.price}`, 126, curY + 224);
+
+  // Speech bubble (HK POP! TAKE or Blurb)
+  const noteY = curY + 275;
+  ctx.fillStyle = '#009FE3';
+  ctx.fillRect(108, noteY + 12, 888, 225);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(96, noteY, 888, 225);
+  ctx.lineWidth = 5;
+  ctx.strokeRect(96, noteY, 888, 225);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(122, noteY + 22, 230, 38);
+  ctx.fillStyle = '#009FE3';
+  ctx.font = '700 24px "IBM Plex Mono", monospace';
+  ctx.fillText(ev.our_take ? 'HK POP! TAKE' : 'ABOUT THIS', 138, noteY + 49);
+  ctx.fillStyle = '#111111';
+  ctx.font = '600 30px "Space Grotesk", -apple-system, sans-serif';
+  wrapCanvasText(ctx, ev.our_take || ev.blurb, 122, noteY + 102, 836, 40, 3);
+
+  // Footer masthead
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(54, 1154, 972, 134);
+  ctx.fillStyle = '#FFD400';
+  ctx.font = 'bold 76px Bangers, Impact, sans-serif';
+  ctx.fillText('HK POP!', 90, 1246);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillText('thisischung.github.io/hk-events', 450, 1236);
+
+  downloadCanvasPng(canvas, `hkpop-${ev.id}.png`);
+}
+
+function generateSpinPoster(plan) {
+  if (!plan) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+
+  drawHalftoneBg(ctx, 1080, 1350, '#FBF5E6', 'rgba(17,17,17,0.12)');
+  ctx.lineWidth = 20;
+  ctx.strokeStyle = '#111111';
+  ctx.strokeRect(10, 10, 1060, 1330);
+
+  // Header
+  ctx.fillStyle = '#E62429';
+  ctx.fillRect(50, 50, 980, 120);
+  ctx.lineWidth = 7;
+  ctx.strokeRect(50, 50, 980, 120);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 66px Bangers, Impact, sans-serif';
+  ctx.fillText('⚡ HK POP! — TONIGHT 3-PANEL PLAN', 84, 132);
+
+  const stops = [
+    { label: '01 · EAT',      color: '#FFD400', text: '#111111', item: plan.p1, isEv: false },
+    { label: '02 · GO',       color: '#009FE3', text: '#FFFFFF', item: plan.p2, isEv: true },
+    { label: '03 · NIGHTCAP', color: '#E6007E', text: '#FFFFFF', item: plan.p3, isEv: false }
+  ];
+
+  stops.forEach((s, idx) => {
+    if (!s.item) return;
+    const y = 204 + idx * 316;
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(62, y + 12, 980, 286);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(50, y, 980, 286);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(50, y, 980, 286);
+
+    ctx.fillStyle = s.color;
+    ctx.fillRect(50, y, 980, 66);
+    ctx.strokeRect(50, y, 980, 66);
+    ctx.fillStyle = s.text;
+    ctx.font = 'bold 42px Bangers, Impact, sans-serif';
+    ctx.fillText(`${s.label}  ·  ${s.item.district.toUpperCase()}`, 78, y + 48);
+
+    const title = s.isEv ? s.item.title : s.item.name;
+    const sub = s.isEv ? `${formatPrettyDate(s.item.date)} · ${s.item.venue}` : `${s.item.cuisine} · ${s.item.price_tier} · ${s.item.mtr}`;
+    const note = s.item.our_take || (s.isEv ? s.item.blurb : s.item.must_try);
+
+    ctx.fillStyle = '#111111';
+    ctx.font = '700 38px "Space Grotesk", -apple-system, sans-serif';
+    ctx.fillText(title.slice(0, 44), 78, y + 118);
+    ctx.fillStyle = '#555555';
+    ctx.font = '600 24px "IBM Plex Mono", monospace';
+    ctx.fillText(sub.slice(0, 60), 78, y + 158);
+    ctx.fillStyle = '#222222';
+    ctx.font = '500 25px "Space Grotesk", -apple-system, sans-serif';
+    wrapCanvasText(ctx, note, 78, y + 202, 920, 34, 2);
+  });
+
+  // Footer
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(50, 1170, 980, 120);
+  ctx.fillStyle = '#FFD400';
+  ctx.font = 'bold 70px Bangers, Impact, sans-serif';
+  ctx.fillText('HK POP!', 84, 1252);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillText('thisischung.github.io/hk-events', 440, 1244);
+
+  downloadCanvasPng(canvas, 'hkpop-tonight-plan.png');
 }
 
 function applyLang() {
@@ -1296,6 +1557,35 @@ els.btnModalShare.addEventListener('click', e => {
     hash: `#event=${ev.id}`,
     buttonEl: e.currentTarget
   });
+});
+
+document.getElementById('btnModalPoster')?.addEventListener('click', () => {
+  if (state.activeEvent) generateEventPoster(state.activeEvent);
+});
+
+document.getElementById('btnSpinPoster')?.addEventListener('click', () => {
+  if (state.currentPlan) generateSpinPoster(state.currentPlan);
+});
+
+// Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months)
+document.addEventListener('keydown', e => {
+  const tag = (document.activeElement?.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.key === '/') {
+    e.preventDefault();
+    (els.mobileSearchProxy && getComputedStyle(els.mobileSearchProxy).display !== 'none'
+      ? els.mobileSearchProxy
+      : els.searchInput)?.focus();
+  } else if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey) {
+    generateSpinPlan(state.spinVibe);
+    els.spinModal.classList.add('open');
+  } else if (e.key === 'ArrowLeft') {
+    document.getElementById('btnPrevMonth')?.click();
+  } else if (e.key === 'ArrowRight') {
+    document.getElementById('btnNextMonth')?.click();
+  } else if (e.key === 'Escape') {
+    els.spinModal?.classList.remove('open');
+  }
 });
 
 window.addEventListener('hashchange', handleDeepLink);

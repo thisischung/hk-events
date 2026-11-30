@@ -84,6 +84,19 @@ html, body {
   align-items: center;
   gap: 16px;
   position: relative;
+  overflow: hidden;
+}
+.hk-skyline-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.masthead > *:not(.hk-skyline-bg) {
+  position: relative;
+  z-index: 1;
 }
 
 .brand-lockup {
@@ -1588,6 +1601,272 @@ html, body {
   .mtr-line-bar::-webkit-scrollbar { display: none; }
   .zine-panels, .zine-eats-strip { grid-template-columns: 1fr; }
   #btnOpenZine { grid-column: 1 / -1; justify-content: center; font-size: 11.5px; padding: 6px 8px; }
+}
+
+/* =====================================================================
+   ⚔️ FOOD FIGHT! ARENA, WEEKEND DECK & 🌙 KOWLOON NEON POP-ART THEME
+   ===================================================================== */
+.fight-arena {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  position: relative;
+  align-items: stretch;
+}
+.fighter-card {
+  border: 3.5px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  background: var(--white);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.fighter-card:hover {
+  transform: translate(-3px, -3px) rotate(-0.5deg);
+  box-shadow: 9px 9px 0 var(--red);
+}
+.fighter-img {
+  height: 175px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--yellow);
+  border-bottom: 3px solid var(--ink);
+  position: relative;
+}
+.fighter-price {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 2px 7px;
+}
+.fighter-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fighter-cuisine {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #555;
+}
+.fighter-name {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.fighter-order {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #222;
+}
+.vs-starburst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  z-index: 5;
+  width: 68px;
+  height: 68px;
+  background: var(--yellow);
+  color: var(--red);
+  border: 3.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.fight-winner-card {
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--yellow);
+  background: var(--white);
+  position: relative;
+  overflow: hidden;
+}
+.winner-burst {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  background: var(--yellow);
+  color: var(--red);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.06em;
+  padding: 4px 14px;
+  transform: rotate(-5deg);
+}
+.fight-winner-hero {
+  height: 220px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--cyan);
+  border-bottom: 3px solid var(--ink);
+}
+.fight-winner-body {
+  padding: 16px 18px 18px;
+}
+.fight-winner-body h3 {
+  margin: 4px 0 8px;
+  font-size: 26px;
+}
+.fight-meta, .fight-mtr {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #444;
+}
+.fight-take {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--cyan);
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin: 10px 0;
+}
+
+.deck-actions-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.deck-section-label {
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+
+/* 🌙 KOWLOON NEON POP-ART DARK THEME (OLED-ready!) */
+html.theme-neon body {
+  background-color: #0D1017;
+  color: #F4F6FA;
+  background-image: radial-gradient(rgba(0, 229, 255, 0.14) 1.2px, transparent 1.2px);
+}
+html.theme-neon .masthead {
+  background-color: #161B26;
+  background-image: radial-gradient(rgba(255, 212, 0, 0.22) 1.5px, transparent 1.5px);
+  border-color: #FFD400;
+  box-shadow: 5px 5px 0 #00E5FF;
+}
+html.theme-neon .brand-title {
+  color: #FF2E63;
+  -webkit-text-stroke: 2px #FFD400;
+  text-shadow: 4px 4px 0 #00E5FF;
+}
+html.theme-neon .control-deck,
+html.theme-neon .teaser-strip,
+html.theme-neon .stamp-card-bar,
+html.theme-neon .comic-card,
+html.theme-neon .eat-card,
+html.theme-neon .modal-card,
+html.theme-neon .cal-cell,
+html.theme-neon .result-caption,
+html.theme-neon .empty-state,
+html.theme-neon .zine-panel,
+html.theme-neon .fighter-card,
+html.theme-neon .fight-winner-card {
+  background-color: #161B26;
+  color: #F4F6FA;
+  border-color: #364156;
+}
+html.theme-neon .cal-cell.other-month {
+  background-color: #0F131C;
+}
+html.theme-neon .cal-cell.is-weekend:not(.other-month) {
+  background-color: #1B2230;
+}
+html.theme-neon .cal-day-num,
+html.theme-neon .fighter-name,
+html.theme-neon .card-title,
+html.theme-neon .eat-name,
+html.theme-neon .modal-title {
+  color: #FFFFFF;
+}
+html.theme-neon .card-title-zh,
+html.theme-neon .card-blurb,
+html.theme-neon .eat-loc,
+html.theme-neon .teaser-mini-hook,
+html.theme-neon .fighter-order,
+html.theme-neon .fighter-cuisine,
+html.theme-neon .zine-sub {
+  color: #B9C2D3;
+}
+html.theme-neon .comic-btn,
+html.theme-neon .cat-pill,
+html.theme-neon .toggle-chip,
+html.theme-neon .mtr-chip,
+html.theme-neon .comic-input,
+html.theme-neon .comic-select,
+html.theme-neon .teaser-mini,
+html.theme-neon .day-list-item,
+html.theme-neon .detail-box,
+html.theme-neon .speech-bubble,
+html.theme-neon .insider-bubble,
+html.theme-neon .strip-panel,
+html.theme-neon .strip-panel-note,
+html.theme-neon .zine-eat-mini {
+  background-color: #1F2636;
+  color: #F4F6FA;
+  border-color: #485673;
+}
+html.theme-neon .comic-btn.active,
+html.theme-neon .cat-pill.active,
+html.theme-neon .toggle-chip.active,
+html.theme-neon .mtr-chip.active {
+  background-color: #FFD400;
+  color: #111111;
+  border-color: #FFD400;
+}
+html.theme-neon .eat-order-box {
+  color: #111111;
+}
+html.theme-neon .comic-btn.btn-yellow { background: #FFD400; color: #111111; }
+html.theme-neon .comic-btn.btn-red    { background: #FF2E63; color: #FFFFFF; }
+html.theme-neon .comic-btn.btn-cyan   { background: #00B4D8; color: #FFFFFF; }
+html.theme-neon .hk-skyline-bg g {
+  fill: rgba(0, 229, 255, 0.14);
+  stroke: rgba(255, 212, 0, 0.3);
+}
+
+@media (max-width: 640px) {
+  .fight-arena {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .vs-starburst {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+  .fighter-img {
+    height: 135px;
+  }
 }
 
 /* =====================================================================

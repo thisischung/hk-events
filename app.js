@@ -230,6 +230,8 @@ async function loadEvents() {
   populateDistricts();
   updateSavedCounter();
   applyLang();
+  window.HK_SHOWDOWN?.initTheme();
+  window.__HK_ALL_SPOTS__ = state.spots;
   render();
   handleDeepLink();
   loadLiveHkWeather();
@@ -1551,6 +1553,24 @@ els.btnWeekendOnly.addEventListener('click', () => {
 });
 
 els.btnSavedFilter.addEventListener('click', () => {
+  if (window.HK_SHOWDOWN) {
+    window.HK_SHOWDOWN.openSavedDeck(
+      state.events,
+      state.spots,
+      state.savedIds,
+      state.lang,
+      openModal,
+      jumpToSpot,
+      shareItem,
+      () => {
+        state.savedIds.clear();
+        localStorage.setItem('hkpop_saved', '[]');
+        updateSavedCounter();
+        render();
+      }
+    );
+    return;
+  }
   state.savedOnly = !state.savedOnly;
   els.btnSavedFilter.classList.toggle('active', state.savedOnly);
   render();
@@ -1669,6 +1689,26 @@ document.getElementById('btnShareCrawl')?.addEventListener('click', e => {
     hash: c.stops[0] ? `#spot=${c.stops[0].id}` : '',
     buttonEl: e.currentTarget
   });
+});
+
+// Wire ⚔️ Food Fight!, 🌙 Kowloon Neon Theme, and 🗓️ Weekend Deck Close
+document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
+  window.HK_SHOWDOWN?.toggleTheme();
+});
+document.getElementById('btnOpenFight')?.addEventListener('click', () => {
+  window.HK_SHOWDOWN?.openFoodFight(state.spots, state.lang, jumpToSpot, shareItem);
+});
+document.getElementById('fightClose')?.addEventListener('click', () => {
+  document.getElementById('fightModal')?.classList.remove('open');
+});
+document.getElementById('fightModal')?.addEventListener('click', e => {
+  if (e.target.id === 'fightModal') e.currentTarget.classList.remove('open');
+});
+document.getElementById('deckClose')?.addEventListener('click', () => {
+  document.getElementById('deckModal')?.classList.remove('open');
+});
+document.getElementById('deckModal')?.addEventListener('click', e => {
+  if (e.target.id === 'deckModal') e.currentTarget.classList.remove('open');
 });
 
 // Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months)

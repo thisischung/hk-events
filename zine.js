@@ -296,8 +296,10 @@ window.HK_EXT = {
       if (d !== null) totalKm += d;
     }
     const walkMin = Math.max(5, Math.round(totalKm * 13));
+    const tierEst = { '$': 85, '$$': 220, '$$$': 480 };
+    const estHkd = stops.reduce((sum, sp) => sum + (tierEst[sp.price_tier] || 180), 0);
     if (summaryEl) {
-      summaryEl.textContent = `${areaKey.toUpperCase()} · ${stops.length} STOPS · ~${totalKm.toFixed(1)} KM (${walkMin} MIN WALK)`;
+      summaryEl.textContent = `${areaKey.toUpperCase()} · ${stops.length} STOPS · ~${totalKm.toFixed(1)} KM (${walkMin} MIN WALK) · EST. ~HK$${estHkd}/PERSON`;
     }
 
     const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

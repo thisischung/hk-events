@@ -30,20 +30,42 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=20" />
+  <link rel="stylesheet" href="./styles.css?v=21" />
 </head>
 <body>
   <div class="page-shell">
 
-    <!-- COMIC BOOK MASTHEAD -->
+    <!-- COMIC BOOK MASTHEAD WITH POP-ART HONG KONG SKYLINE -->
     <header class="masthead">
+      <svg class="hk-skyline-bg" viewBox="0 0 900 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <g fill="rgba(17,17,17,0.11)" stroke="rgba(17,17,17,0.22)" stroke-width="2">
+          <!-- IFC -->
+          <polygon points="520,120 520,24 532,12 544,24 544,120"/>
+          <line x1="532" y1="12" x2="532" y2="120"/>
+          <!-- Bank of China Tower -->
+          <polygon points="610,120 610,40 638,14 666,40 666,120"/>
+          <line x1="610" y1="70" x2="666" y2="40"/>
+          <line x1="610" y1="40" x2="666" y2="70"/>
+          <line x1="638" y1="14" x2="638" y2="120"/>
+          <!-- Mid-rise blocks -->
+          <rect x="465" y="64" width="38" height="56"/>
+          <rect x="558" y="54" width="36" height="66"/>
+          <rect x="682" y="48" width="44" height="72"/>
+          <!-- ICC -->
+          <polygon points="742,120 748,18 796,18 802,120"/>
+          <!-- Peak & Harbour -->
+          <rect x="816" y="62" width="48" height="58"/>
+        </g>
+      </svg>
+
       <div class="brand-lockup">
         <h1 class="brand-title">HK POP!</h1>
         <div class="brand-tagline">
           <span data-i18n="tagline">HONG KONG EVENTS CALENDAR</span>
           <span class="zh">香港玩樂指南</span>
         </div>
-        <button class="comic-btn btn-lang" id="btnLangToggle" title="Switch English / 繁體中文">繁 / EN</button>
+        <button class="comic-btn btn-lang" id="btnLangToggle" title="Switch English / 繁體中文">繁體</button>
+        <button class="comic-btn btn-lang" id="btnThemeToggle" title="Switch Classic Newsprint / Kowloon Neon">🌙 Neon</button>
       </div>
 
       <div class="masthead-actions" role="tablist" aria-label="Calendar Views">
@@ -201,6 +223,7 @@
           <span class="stamp-card-progress" id="stampProgress">0 / 0 TRIED THIS MONTH</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="comic-btn btn-yellow" id="btnOpenFight" style="padding:6px 11px;font-size:12px;">⚔️ Food Fight!</button>
           <button class="comic-btn btn-red" id="btnOpenCrawl" style="padding:6px 11px;font-size:12px;">🍜 3-Stop Food Crawl</button>
           <button class="toggle-chip" id="btnVisitedOnly" aria-pressed="false" data-i18n="flt_visited">✓ Been There Only</button>
         </div>
@@ -390,10 +413,36 @@
     </div>
   </div>
 
+  <!-- ⚔️ FOOD FIGHT! 1-VS-1 SHOWDOWN MODAL -->
+  <div class="modal-backdrop" id="fightModal" role="dialog" aria-modal="true" aria-label="Food Fight Showdown">
+    <div class="modal-card spin-modal-card">
+      <div class="modal-top halftone-red">
+        <div class="modal-cat" style="color:#fff;-webkit-text-stroke:1px #111;text-shadow:2px 2px 0 #111;">⚔️ FOOD FIGHT! — SETTLE DINNER IN 10 SEC</div>
+        <button class="modal-close" id="fightClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="result-caption" id="fightProgress" style="margin-bottom:12px;text-align:center;"></div>
+        <div id="fightStage"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🗓️ MY HK WEEKEND DECK (SAVED BUNDLE MODAL) -->
+  <div class="modal-backdrop" id="deckModal" role="dialog" aria-modal="true" aria-label="My HK Weekend Deck">
+    <div class="modal-card">
+      <div class="modal-top halftone-yellow">
+        <div class="modal-cat">🗓️ MY HK WEEKEND DECK</div>
+        <button class="modal-close" id="deckClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body" id="deckBody"></div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=20"></script>
-  <script src="./data/new-spots-fallback.js?v=20"></script>
-  <script src="./zine.js?v=20"></script>
-  <script src="./app.js?v=20"></script>
+  <script src="./data/events-fallback.js?v=21"></script>
+  <script src="./data/new-spots-fallback.js?v=21"></script>
+  <script src="./zine.js?v=21"></script>
+  <script src="./showdown.js?v=21"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>

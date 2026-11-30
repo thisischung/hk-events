@@ -9,6 +9,8 @@
    - Real .ICS Calendar File Export (Apple / Google / Outlook)
    ===================================================================== */
 
+window.HK_ASK_API_URL = 'https://hk-pop-ask.hkpop-thisischung.workers.dev';
+
 const CATEGORY_META = {
   concerts:  { label: 'Concerts',       cls: 'cat-concerts',  color: '#E62429', text: '#FFFFFF', short: '♪' },
   edm:       { label: 'EDM & DJs',      cls: 'cat-edm',       color: '#FF6A00', text: '#FFFFFF', short: '♫' },

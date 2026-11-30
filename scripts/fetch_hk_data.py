@@ -427,11 +427,19 @@ def fetch_hkclubbing_hk(start_date: str, end_date: str) -> list:
                 kv = {k.strip(): clean_text(v) for k, v in lis}
                 venue = kv.get("Venue") or "Hong Kong Venue"
                 district_raw = kv.get("District") or ""
+                if "macau" in f"{venue} {district_raw} {title}".lower():
+                    continue
                 district = infer_district(f"{venue} {district_raw} {title}")
                 lat, lng, mtr = DISTRICT_GEO[district]
 
                 t_low = f"{title} {venue}".lower()
-                if any(w in t_low for w in ("dj", "edm", "techno", "house", "rave", "club", "afterparty")):
+                if "livehouse" in t_low:
+                    cat = "concerts"
+                elif any(w in t_low for w in (
+                    "dj", "edm", "techno", "house", "rave", "club", "afterparty", "afterflap",
+                    "kraviz", "van dyk", "aly & fila", "mau p", "argy", "van doorn", "omri",
+                    "beauz", "baddieland", "kinetro", "kt-bridge", "massano", "lost frequencies", "levi"
+                )):
                     cat = "edm"
                 else:
                     cat = default_cat

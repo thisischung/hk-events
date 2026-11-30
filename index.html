@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=IBM+Plex+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=24" />
+  <link rel="stylesheet" href="./styles.css?v=25" />
 </head>
 <body>
   <div class="page-shell">
@@ -231,7 +231,8 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button class="comic-btn btn-yellow" id="btnOpenFight" style="padding:6px 11px;font-size:12px;">⚔️ Food Fight!</button>
-          <button class="comic-btn btn-red" id="btnOpenCrawl" style="padding:6px 11px;font-size:12px;">🍜 3-Stop Food Crawl</button>
+          <button class="comic-btn btn-cyan" id="btnOpenWheel" style="padding:6px 11px;font-size:12px;">🎡 Roulette</button>
+          <button class="comic-btn btn-red" id="btnOpenCrawl" style="padding:6px 11px;font-size:12px;">🍜 3-Stop Crawl</button>
           <button class="toggle-chip" id="btnVisitedOnly" aria-pressed="false" data-i18n="flt_visited">✓ Been There Only</button>
         </div>
       </div>
@@ -445,6 +446,38 @@
     </div>
   </div>
 
+  <!-- 🎡 POP-ART ROULETTE WHEEL MODAL -->
+  <div class="modal-backdrop" id="wheelModal" role="dialog" aria-modal="true" aria-label="HK POP! Roulette Wheel">
+    <div class="modal-card">
+      <div class="modal-top halftone-cyan">
+        <div class="modal-cat" style="color:#fff;-webkit-text-stroke:1px #111;text-shadow:2px 2px 0 #111;">🎡 HK POP! DINNER ROULETTE</div>
+        <button class="modal-close" id="wheelClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="wheelCanvas" width="340" height="340"></canvas>
+        </div>
+        <div id="wheelResult" class="result-caption" style="margin:12px 0;">TAP SPIN TO LET FATE PICK YOUR HK SPOT!</div>
+        <div class="modal-actions" style="justify-content:center;">
+          <button class="comic-btn btn-red" id="btnSpinWheelNow">🎡 SPIN THE WHEEL!</button>
+          <button class="comic-btn btn-yellow hidden" id="btnWheelGo">View Winner →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🗳️ ZERO-BACKEND WHATSAPP GROUP POLL MODAL -->
+  <div class="modal-backdrop" id="pollModal" role="dialog" aria-modal="true" aria-label="Group Poll">
+    <div class="modal-card">
+      <div class="modal-top halftone-yellow">
+        <div class="modal-cat">🗳️ HK GROUP VOTE — PICK ONE!</div>
+        <button class="modal-close" id="pollClose" aria-label="Close">X</button>
+      </div>
+      <div class="modal-body" id="pollBody"></div>
+    </div>
+  </div>
+
   <!-- POP-ART TOAST FEEDBACK -->
   <div class="hk-toast" id="hkToast" role="status" aria-live="polite"></div>
 
@@ -458,10 +491,10 @@
   </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data/events-fallback.js?v=24"></script>
-  <script src="./data/new-spots-fallback.js?v=24"></script>
-  <script src="./zine.js?v=24"></script>
-  <script src="./showdown.js?v=24"></script>
-  <script src="./app.js?v=24"></script>
+  <script src="./data/events-fallback.js?v=25"></script>
+  <script src="./data/new-spots-fallback.js?v=25"></script>
+  <script src="./zine.js?v=25"></script>
+  <script src="./showdown.js?v=25"></script>
+  <script src="./app.js?v=25"></script>
 </body>
 </html>

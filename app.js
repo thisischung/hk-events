@@ -1341,6 +1341,9 @@ function handleDeepLink() {
       state.month = m - 1;
       jumpToSpot(id);
     }
+  } else if (h.startsWith('#poll=')) {
+    const ids = decodeURIComponent(h.slice('#poll='.length)).split(',').filter(Boolean);
+    window.HK_SHOWDOWN?.openPoll(ids, state.events, state.spots, shareItem);
   }
 }
 
@@ -1834,6 +1837,34 @@ document.getElementById('deckClose')?.addEventListener('click', () => {
 });
 document.getElementById('deckModal')?.addEventListener('click', e => {
   if (e.target.id === 'deckModal') e.currentTarget.classList.remove('open');
+});
+
+// Wire 🎡 Roulette Wheel & 🗳️ Group Poll
+document.getElementById('btnOpenWheel')?.addEventListener('click', () => {
+  const pool = getFilteredSpots();
+  window.HK_SHOWDOWN?.openWheel(pool.length >= 2 ? pool : state.spots, jumpToSpot);
+});
+document.getElementById('btnSpinWheelNow')?.addEventListener('click', () => {
+  window.HK_SHOWDOWN?.spinWheel();
+});
+document.getElementById('btnWheelGo')?.addEventListener('click', () => {
+  const w = window.HK_SHOWDOWN?.wheelWinner;
+  if (w) {
+    document.getElementById('wheelModal')?.classList.remove('open');
+    jumpToSpot(w.id);
+  }
+});
+document.getElementById('wheelClose')?.addEventListener('click', () => {
+  document.getElementById('wheelModal')?.classList.remove('open');
+});
+document.getElementById('wheelModal')?.addEventListener('click', e => {
+  if (e.target.id === 'wheelModal') e.currentTarget.classList.remove('open');
+});
+document.getElementById('pollClose')?.addEventListener('click', () => {
+  document.getElementById('pollModal')?.classList.remove('open');
+});
+document.getElementById('pollModal')?.addEventListener('click', e => {
+  if (e.target.id === 'pollModal') e.currentTarget.classList.remove('open');
 });
 
 // Power-user keyboard shortcuts (/ = search, S = Spin My Night, ←/→ = months)

@@ -1,12 +1,12 @@
 // HK POP! — Offline-First MTR Tunnel Service Worker ($0 PWA)
-const CACHE_NAME = 'hkpop-v24';
+const CACHE_NAME = 'hkpop-v25';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=24',
-  './app.js?v=24',
-  './zine.js?v=24',
-  './showdown.js?v=24',
+  './styles.css?v=25',
+  './app.js?v=25',
+  './zine.js?v=25',
+  './showdown.js?v=25',
   './manifest.json',
   './data/events.json',
   './data/new-spots.json',

@@ -149,6 +149,7 @@ window.HK_SHOWDOWN = {
     body.innerHTML = `
       <div class="deck-actions-top">
         ${savedEvents.length > 0 ? `<button class="comic-btn btn-cyan" id="btnDeckIcs">📅 Export ${savedEvents.length} Event${savedEvents.length > 1 ? 's' : ''} (.ics)</button>` : ''}
+        ${(savedEvents.length + savedSpots.length) >= 2 ? `<button class="comic-btn btn-red" id="btnDeckPoll">🗳️ Create Group Poll ↗</button>` : ''}
         <button class="comic-btn btn-yellow" id="btnDeckShare">Share My HK List ↗</button>
         <button class="comic-btn" id="btnDeckClear">Clear All</button>
       </div>
@@ -223,6 +224,17 @@ window.HK_SHOWDOWN = {
       window.HK_EXT?.popBurst('SAVED!');
     });
 
+    document.getElementById('btnDeckPoll')?.addEventListener('click', e => {
+      const ids = [...savedEvents.map(x => x.id), ...savedSpots.map(x => x.id)].slice(0, 6);
+      const pollHash = `#poll=${encodeURIComponent(ids.join(','))}`;
+      shareFn({
+        title: '🗳️ Vote on our Hong Kong plan! (HK POP!)',
+        text: `🗳️ Help us pick! Tap the link to vote on ${ids.length} Hong Kong options:`,
+        hash: pollHash,
+        buttonEl: e.currentTarget
+      });
+    });
+
     document.getElementById('btnDeckShare')?.addEventListener('click', e => {
       const txt = [
         '🗓️ My HK POP! Weekend Deck:',
@@ -257,5 +269,166 @@ window.HK_SHOWDOWN = {
     if (!btn) return;
     const isNeon = document.documentElement.classList.contains('theme-neon');
     btn.textContent = isNeon ? '☀ Paper' : '🌙 Neon';
+  },
+
+  /* ---- 4. 🎡 Pop-Art Dinner Roulette Wheel ---- */
+  wheelSpots: [],
+  wheelAngle: 0,
+  wheelSpinning: false,
+  wheelWinner: null,
+
+  openWheel(spots, jumpSpotFn) {
+    const modal = document.getElementById('wheelModal');
+    if (!modal || !spots || spots.length < 2) return;
+    this.jumpSpotFn = jumpSpotFn;
+    this.wheelSpots = [...spots].sort(() => Math.random() - 0.5).slice(0, 8);
+    this.wheelAngle = 0;
+    this.wheelSpinning = false;
+    this.wheelWinner = null;
+    document.getElementById('btnWheelGo')?.classList.add('hidden');
+    const res = document.getElementById('wheelResult');
+    if (res) res.textContent = `${this.wheelSpots.length} HK SPOTS LOADED — TAP SPIN!`;
+    this.drawWheel();
+    modal.classList.add('open');
+  },
+
+  drawWheel() {
+    const canvas = document.getElementById('wheelCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const r = cx - 6;
+    const n = this.wheelSpots.length;
+    const arc = (Math.PI * 2) / n;
+    const palette = ['#FFD400', '#E62429', '#009FE3', '#FFFFFF', '#00A859', '#FF6A00', '#E6007E', '#FBF5E6'];
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < n; i++) {
+      const a0 = this.wheelAngle + i * arc;
+      const a1 = a0 + arc;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#111111';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + arc / 2);
+      ctx.textAlign = 'right';
+      const darkBg = ['#E62429', '#009FE3', '#00A859', '#FF6A00', '#E6007E'].includes(palette[i % palette.length]);
+      ctx.fillStyle = darkBg ? '#FFFFFF' : '#111111';
+      ctx.font = '700 13px "Space Grotesk", sans-serif';
+      const label = this.wheelSpots[i].name.slice(0, 18);
+      ctx.fillText(label, r - 12, 5);
+      ctx.restore();
+    }
+
+    // Center hub
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    ctx.fillStyle = '#111111';
+    ctx.fill();
+    ctx.fillStyle = '#FFD400';
+    ctx.font = 'bold 14px Bangers, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('HK!', cx, cy + 5);
+  },
+
+  spinWheel() {
+    if (this.wheelSpinning || this.wheelSpots.length < 2) return;
+    this.wheelSpinning = true;
+    document.getElementById('btnWheelGo')?.classList.add('hidden');
+    const totalSpin = Math.PI * (8 + Math.random() * 6);
+    const startAngle = this.wheelAngle;
+    const duration = 2600;
+    const t0 = performance.now();
+
+    const step = now => {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      this.wheelAngle = startAngle + totalSpin * ease;
+      this.drawWheel();
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        this.wheelSpinning = false;
+        const n = this.wheelSpots.length;
+        const arc = (Math.PI * 2) / n;
+        // Pointer is at top (-PI/2)
+        const norm = ((-Math.PI / 2 - this.wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const idx = Math.floor(norm / arc) % n;
+        const win = this.wheelSpots[idx];
+        this.wheelWinner = win;
+        const res = document.getElementById('wheelResult');
+        if (res) res.textContent = `🎯 WINNER: ${win.name} (${win.district} · ${win.price_tier})`;
+        document.getElementById('btnWheelGo')?.classList.remove('hidden');
+        window.HK_EXT?.popBurst('BOOM!');
+      }
+    };
+    requestAnimationFrame(step);
+  },
+
+  /* ---- 5. 🗳️ Zero-Backend WhatsApp Group Poll Ballot ---- */
+  openPoll(ids, events, spots, shareFn) {
+    const modal = document.getElementById('pollModal');
+    const body = document.getElementById('pollBody');
+    if (!modal || !body) return;
+
+    const items = ids.map(id => {
+      const ev = events.find(e => e.id === id);
+      if (ev) return { id, name: ev.title, sub: `${ev.date} · ${ev.venue} (${ev.district})`, badge: ev.is_free ? 'FREE' : ev.price };
+      const sp = spots.find(s => s.id === id);
+      if (sp) return { id, name: sp.name, sub: `${sp.district} · ${sp.cuisine}`, badge: sp.price_tier };
+      return null;
+    }).filter(Boolean);
+
+    if (items.length === 0) return;
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let chosen = null;
+
+    const renderBallot = () => {
+      body.innerHTML = `
+        <p style="margin:0 0 12px;font-size:13.5px;font-weight:600;">Tap your pick below, then reply straight back to your WhatsApp group:</p>
+        <div class="day-list-stack">
+          ${items.map(it => `
+            <button class="poll-option ${chosen?.id === it.id ? 'voted' : ''}" data-vote-id="${esc(it.id)}">
+              <div>
+                <div style="font-weight:700;font-size:15px;">${chosen?.id === it.id ? '✓ ' : ''}${esc(it.name)}</div>
+                <div style="font-size:11.5px;color:#555;margin-top:2px;">${esc(it.sub)}</div>
+              </div>
+              <span class="day-list-pill">${esc(it.badge)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="modal-actions" style="margin-top:14px;">
+          <button class="comic-btn btn-red" id="btnSendVote" ${chosen ? '' : 'disabled'}>Reply Vote to WhatsApp ↗</button>
+        </div>
+      `;
+      body.querySelectorAll('[data-vote-id]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          chosen = items.find(x => x.id === btn.dataset.voteId);
+          window.HK_EXT?.popBurst('VOTE!', e.clientX, e.clientY);
+          renderBallot();
+        });
+      });
+      document.getElementById('btnSendVote')?.addEventListener('click', e => {
+        if (!chosen) return;
+        shareFn({
+          title: `🗳️ My HK POP! Vote: ${chosen.name}`,
+          text: `🗳️ I voted for: ${chosen.name} (${chosen.sub})!`,
+          hash: window.location.hash,
+          buttonEl: e.currentTarget
+        });
+      });
+    };
+
+    renderBallot();
+    modal.classList.add('open');
   }
 };

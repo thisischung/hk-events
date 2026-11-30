@@ -400,6 +400,53 @@ html.theme-neon .pulse-chip {
   border-color: #485673;
 }
 
+.wheel-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: 6px;
+}
+.wheel-pointer {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-size: 28px;
+  color: var(--red);
+  -webkit-text-stroke: 2px var(--ink);
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+#wheelCanvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  background: var(--yellow);
+}
+.poll-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+}
+.poll-option:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--cyan);
+}
+.poll-option.voted {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
 /* Pop-Art Feedback Toast */
 .hk-toast {
   position: fixed;
